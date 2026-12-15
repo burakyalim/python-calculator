@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="52" viewBox="0 0 300 52" role="img" aria-label="Windows için indir x64">
+  <title>Windows için indir x64</title>
+  <rect x="0.5" y="0.5" width="299" height="51" rx="12" fill="#88ebce" stroke="#49bd9e"/>
+  <path d="M27 15v15m-6-6 6 6 6-6M17 31v3a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-3"
+        stroke="#10352c" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M239 12v28" stroke="#4cb795" stroke-width="1"/>
+  <g text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="bold" fill="#10352c">
+    <text x="140" y="32" font-size="16">Windows için indir</text>
+    <text x="269" y="31" font-size="14">x64</text>
+  </g>
+</svg>
