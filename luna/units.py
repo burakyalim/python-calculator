@@ -1,4 +1,4 @@
-"""Offline conversions with Turkish display labels and exact rational scales.
+"""Offline conversions with stable Turkish identifiers and exact rational scales.
 
 References
     NIST SP 811, Appendix B.8 (SI and customary units)
@@ -11,6 +11,8 @@ the reciprocal relation between fuel economy and consumption are handled below.
 
 import math
 from fractions import Fraction
+
+from .i18n import normalize_digits
 
 # International definitions, independent of the computer's regional settings.
 _INCH = Fraction("0.0254")
@@ -323,7 +325,7 @@ def convert(value: float, category: str, source: str, target: str) -> float:
 
     try:
         if isinstance(value, str):
-            value = value.strip().replace(",", ".").replace("−", "-")
+            value = normalize_digits(value.strip()).replace(",", ".")
         number = float(value)
     except (ValueError, TypeError, OverflowError):
         raise ValueError("Geçerli bir sayı girin.") from None

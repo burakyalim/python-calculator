@@ -1,10 +1,15 @@
 import math
 import unittest
 
-from luma.engine import evaluate, format_number
+from luna.i18n import language, set_language
+from luna.engine import evaluate, format_number
 
 
 class ExpressionTests(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup(set_language, language())
+        set_language("tr")
+
     def check_cases(self, cases, **kwargs):
         for expression, expected in cases.items():
             with self.subTest(expression=expression):

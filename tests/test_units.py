@@ -3,10 +3,22 @@
 import math
 import unittest
 
-from luma.units import CATEGORIES, convert
+from luna.i18n import ORDER, catalog
+from luna.units import CATEGORIES, convert
 
 
 class ConversionTests(unittest.TestCase):
+    def test_translated_unit_labels(self):
+        strings = catalog()
+        for group, names in CATEGORIES.items():
+            with self.subTest(category=group):
+                for key in (group, *names):
+                    self.assertEqual(len(strings[key]), len(ORDER), key)
+                    self.assertTrue(all(strings[key]), key)
+                for column, language in enumerate(ORDER):
+                    labels = {strings[key][column] for key in names}
+                    self.assertEqual(len(labels), len(names), language)
+
     def test_reference_points(self):
         cases = [
             ("Uzunluk", 1, "Mil (mi)", "Metre (m)", 1609.344),
@@ -71,6 +83,8 @@ class ConversionTests(unittest.TestCase):
     def test_validation_and_input(self):
         labels = ("Uzunluk", "Kilometre (km)", "Metre (m)")
         self.assertEqual(convert("−1,25", *labels), -1250)
+        self.assertEqual(convert("١٫٢٥", *labels), 1250)
+        self.assertEqual(convert("१.२५", *labels), 1250)
         for value in [float("inf"), float("nan"), None, "", 1e308]:
             with self.assertRaises(ValueError):
                 convert(value, *labels)

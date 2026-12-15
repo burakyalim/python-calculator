@@ -4,19 +4,19 @@ import unicodedata
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from PySide6.QtCore import QPointF, Qt
+from PySide6.QtCore import QCollator, QDate, QLocale, QPointF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (
     QDialog, QFrame, QGridLayout, QLineEdit, QListWidget, QScrollArea, QWidget,
 )
 
+from .i18n import LOCALES, language, tr
 from .ui import MINT, button, column, icon, label, panel, row
 
 
 DEFAULTS = ("İstanbul", "Londra", "New York", "Tokyo")
-MONTHS = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
-DAYS = "Pazartesi Salı Çarşamba Perşembe Cuma Cumartesi Pazar".split()
 
+# These original identifiers are persisted unchanged across language switches.
 # Store cities rather than time zones so two locations can share one clock rule.
 CITIES = {
     "İstanbul": ("Türkiye", "Europe/Istanbul"),
@@ -108,17 +108,18 @@ def _offset(delta: timedelta) -> str:
 def _difference(delta: timedelta) -> str:
     minutes = int(delta.total_seconds() / 60)
     if minutes == 0:
-        return "Yerel saatle aynı"
+        return tr("Yerel saatle aynı")
     h, m = divmod(abs(minutes), 60)
-    parts = [f"{h} sa"] if h else []
+    parts = [tr("{hours} sa", hours=h)] if h else []
     if m:
-        parts.append(f"{m} dk")
-    parts.append("ileride" if minutes > 0 else "geride")
-    return " ".join(parts)
+        parts.append(tr("{minutes} dk", minutes=m))
+    span = " ".join(parts)
+    return tr("{span} ileride", span=span) if minutes > 0 else tr("{span} geride", span=span)
 
 
 def _date(when):
-    return f"{when.day} {MONTHS[when.month - 1]} {DAYS[when.weekday()]}"
+    date = QDate(when.year, when.month, when.day)
+    return QLocale(LOCALES[language()]).toString(date, tr("d MMMM dddd"))
 
 
 class _Face(QWidget):
@@ -173,12 +174,13 @@ class _CityCard(QFrame):
         self.zone = ZoneInfo(code)
         content = column(self, gap=5, pad=15)
         top = row(gap=9)
-        top.addWidget(label(name, "heading"))
-        top.addWidget(label(country, "muted"))
-        top.addStretch()
+        top.addWidget(label(tr(name), "heading"))
+        region = label(tr(country), "muted")
+        region.setWordWrap(True)
+        top.addWidget(region, 1)
         delete = button("", lambda: remove(name), "flat", "trash")
         delete.setFixedSize(32, 32)
-        delete.setToolTip(f"Şehri kaldır ({name})")
+        delete.setToolTip(tr("Şehri kaldır ({city})", city=tr(name)))
         delete.setAccessibleName(delete.toolTip())
         top.addWidget(delete)
         content.addLayout(top)
@@ -188,8 +190,11 @@ class _CityCard(QFrame):
         info = column(gap=5)
         info.addStretch()
         self.clock = label("", "number")
+        self.clock.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         self.date = label("", "body")
         self.offset = label("", "small")
+        self.date.setWordWrap(True)
+        self.offset.setWordWrap(True)
         info.addWidget(self.clock)
         info.addWidget(self.date)
         info.addWidget(self.offset)
@@ -210,23 +215,24 @@ class _CityCard(QFrame):
 class _CityPicker(QDialog):
     def __init__(self, parent, cities):
         super().__init__(parent)
-        self.setWindowTitle("Şehir ekle")
+        self.setWindowTitle(tr("Şehir ekle"))
         self.resize(388, 435)
         layout = column(self, gap=12, pad=18)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Şehir veya ülke ara…")
+        self.search.setPlaceholderText(tr("Şehir veya ülke ara…"))
         self.search.setClearButtonEnabled(True)
         layout.addWidget(self.search)
         self.items = QListWidget()
-        self.items.setAccessibleName("Eklenebilecek şehirler")
+        self.items.setAccessibleName(tr("Eklenebilecek şehirler"))
         layout.addWidget(self.items, 1)
-        self.available = sorted(set(CITIES) - set(cities), key=_search_key)
-        self.empty = label("Eşleşen şehir yok", "muted")
+        collator = QCollator(QLocale(LOCALES[language()]))
+        self.available = sorted(set(CITIES) - set(cities), key=lambda city: collator.sortKey(tr(city)))
+        self.empty = label(tr("Eşleşen şehir yok"), "muted")
         layout.addWidget(self.empty)
         actions = row()
         actions.addStretch()
-        actions.addWidget(button("Vazgeç", self.reject, "flat"))
-        self.confirm = button("Ekle", self.accept, "primary", "plus")
+        actions.addWidget(button(tr("Vazgeç"), self.reject, "flat"))
+        self.confirm = button(tr("Ekle"), self.accept, "primary", "plus")
         self.confirm.setDefault(True)
         actions.addWidget(self.confirm)
         layout.addLayout(actions)
@@ -239,8 +245,8 @@ class _CityPicker(QDialog):
         query = _search_key(text.strip())
         for name in self.available:
             country, zone = CITIES[name]
-            display = f"{name}  ·  {country}"
-            if query in _search_key(f"{display} {zone.replace('_', ' ')}"):
+            display = f"{tr(name)}  ·  {tr(country)}"
+            if query in _search_key(f"{display} {name} {country} {zone.replace('_', ' ')}"):
                 self.items.addItem(display)
                 self.items.item(self.items.count() - 1).setData(Qt.ItemDataRole.UserRole, name)
         found = self.items.count() > 0
@@ -271,7 +277,7 @@ class WorldPage(QWidget):
         top.addWidget(self.local_time)
         top.addWidget(self.local_date)
         top.addStretch()
-        self.add_button = button("Şehir ekle", self._choose, "primary", "plus")
+        self.add_button = button(tr("Şehir ekle"), self._choose, "primary", "plus")
         top.addWidget(self.add_button)
         layout.addLayout(top)
 
@@ -287,7 +293,7 @@ class WorldPage(QWidget):
         for i in range(2):
             self.grid.setColumnStretch(i, 1)
         layout.addWidget(self.scroll, 1)
-        self.empty = label("Saatini görmek istediğin bir şehir ekle.", "muted")
+        self.empty = label(tr("Saatini görmek istediğin bir şehir ekle."), "muted")
         self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.empty, 1)
         self._rebuild()
@@ -323,7 +329,7 @@ class WorldPage(QWidget):
 
     def tick(self):
         local = datetime.now().astimezone()
-        self.local_time.setText(f"Yerel saat  {local:%H:%M:%S}")
+        self.local_time.setText(tr("Yerel saat  {time}", time=local.strftime("%H:%M:%S")))
         self.local_date.setText(f"{_date(local)}   ·   {_offset(local.utcoffset())}")
         for card in self.cards:
             card.update_time(local)

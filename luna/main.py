@@ -1,13 +1,13 @@
-"""Luma application shell and local data storage."""
+"""Luna Calculator application shell and local data storage."""
 import json
 import math
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QIODevice, QSaveFile, QSize, Qt, QTimer
+from PySide6.QtCore import QDate, QIODevice, QSaveFile, QSize, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QButtonGroup, QFrame, QMainWindow, QMessageBox, QStackedWidget, QWidget
+    QApplication, QButtonGroup, QComboBox, QFrame, QMainWindow, QMessageBox, QStackedWidget, QWidget
 )
 
 from .calculator import CalculatorPage
@@ -16,7 +16,9 @@ from .electronics import ElectronicsPage
 from .notes import NotesPage
 from .timepages import AlarmPage, Alert, StopwatchPage, TimerPage, duration
 from .ui import MINT, MUTED, button, column, icon, label, row
-from .world import WorldPage, DAYS, MONTHS
+from .world import WorldPage
+from .i18n import LANGUAGES, language, tr, decimal_mark, normalize_digits
+from .locale_ui import activate
 
 NAV = (
     ("calc", "Hesap makinesi", "Bilimsel hesap makinesi"),
@@ -35,7 +37,7 @@ def load_state(path):
         return {}
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
-        raise ValueError("Ayar dosyası geçersiz.")
+        raise ValueError(tr("Ayar dosyası geçersiz."))
     for key in ("memory", "answer"):
         value = data.get(key, 0)
         if not isinstance(value, (int, float)) or not math.isfinite(value):
@@ -56,38 +58,52 @@ class Window(QMainWindow):
         self.path = folder / "preferences.json"
         self.state = load_state(self.path)
         self.alerts = []
-        self.setWindowTitle("Luma  ·  Hesap makinesi ve araçlar")
+        self.setWindowTitle("Luna Calculator")
         self.setWindowIcon(icon("logo", size=128))
         self.setMinimumSize(956, 596)
         screen = QApplication.primaryScreen().availableGeometry()
         self.resize(min(1180, screen.width()-32), min(748, screen.height()-74))
+        self._build()
+        self.clock_timer = QTimer(self, interval=150)
+        self.clock_timer.timeout.connect(self.tick)
+        self.clock_timer.start()
+        self.last_second = None
+        QTimer.singleShot(0, self, self.tick)
+
+    def _build(self):
+        self.locale_data = activate(self.state.get("language", "en"))
+        self.setLocale(self.locale_data)
+        self.setLayoutDirection(QApplication.layoutDirection())
         self.center = QWidget()
         self.setCentralWidget(self.center)
         layout = row(self.center, gap=0)
         sidebar = QFrame()
         sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(209)
+        sidebar.setFixedWidth(218)
         layout.addWidget(sidebar)
         nav = column(sidebar, 4, 14)
         brand = row(gap=10)
-        brand.setContentsMargins(9, 6, 0, 12)
+        brand.setContentsMargins(3, 6, 0, 12)
         mark = label("")
         mark.setPixmap(icon("logo", size=39).pixmap(39, 39))
         brand.addWidget(mark)
-        title = label("Luma")
-        title.setStyleSheet("font-weight:700; font-size:25px; letter-spacing:0.5px;")
+        brand.setDirection(brand.Direction.LeftToRight)
+        title = label("Luna Calculator")
+        title.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        title.setStyleSheet("font:700 17px 'Segoe UI';")
         brand.addWidget(title)
         brand.addStretch()
         nav.addLayout(brand)
-        self.group = QButtonGroup(self)
+        self.group = QButtonGroup(self.center)
         self.links = []
         self.shortcuts = []
         for i, (glyph, title, _) in enumerate(NAV):
             if i in (0, 3, 7):
                 nav.addSpacing(9)
-                nav.addWidget(label({0: "HESAPLAMA", 3: "ZAMAN", 7: "ÇALIŞMA"}[i], "section"))
+                nav.addWidget(label(tr({0: "HESAPLAMA", 3: "ZAMAN", 7: "ÇALIŞMA"}[i]), "section"))
                 nav.addSpacing(2)
-            b = button("   " + title, None, "nav")
+            title = tr(title)
+            b = button("  " + title, None, "nav")
             b.setCheckable(True)
             b.setIcon(icon(glyph))
             b.setIconSize(QSize(19, 19))
@@ -96,14 +112,14 @@ class Window(QMainWindow):
             nav.addWidget(b)
             self.group.addButton(b, i)
             self.links.append(b)
-            shortcut = QShortcut(QKeySequence(f"Ctrl+{i+1}"), self)
+            shortcut = QShortcut(QKeySequence(f"Ctrl+{i+1}"), self.center)
             shortcut.activated.connect(b.click)
             self.shortcuts.append(shortcut)
         nav.addStretch()
         self.status = label("", "small")
         self.status.setStyleSheet("padding-left:12px;")
         nav.addWidget(self.status)
-        self.storage_error = label("Ayarlar kaydedilemedi", "error")
+        self.storage_error = label(tr("Ayarlar kaydedilemedi"), "error")
         self.storage_error.hide()
         nav.addWidget(self.storage_error)
         area = column(gap=18)
@@ -116,7 +132,17 @@ class Window(QMainWindow):
         self.date = label("", "muted")
         self.local = label("", "heading")
         head.addWidget(self.date)
+        self.local.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         head.addWidget(self.local)
+        self.languages = QComboBox()
+        self.languages.setAccessibleName(tr("Dil"))
+        self.languages.setToolTip(tr("Dil"))
+        self.languages.setFixedWidth(150)
+        for code, name in LANGUAGES.items():
+            self.languages.addItem(icon("world", MINT, 17), name, code)
+        self.languages.setCurrentIndex(self.languages.findData(language()))
+        self.languages.activated.connect(self._select_language)
+        head.addWidget(self.languages)
         self.sound = button("", self.change_sound, "normal")
         self.sound.setFixedSize(38, 38)
         self.sound.setStyleSheet("padding:1px;")
@@ -130,29 +156,104 @@ class Window(QMainWindow):
         self.stopwatch = StopwatchPage()
         self.alarm = AlarmPage(self.state, self.save)
         self.world = WorldPage(self.state, self.save)
-        self.notes = NotesPage(folder)
+        self.notes = NotesPage(self.path.parent)
         for page in (self.calc, ConverterPage(), ElectronicsPage(), self.timer,
                      self.stopwatch, self.alarm, self.world, self.notes):
             self.pages.addWidget(page)
         area.addWidget(self.pages, 1)
         self.group.idClicked.connect(self.select)
         self.select(0)
-        self.clock_timer = QTimer(self, interval=150)
-        self.clock_timer.timeout.connect(self.tick)
-        self.clock_timer.start()
+
+    def _select_language(self, index):
+        code = self.languages.itemData(index)
+        if code != language():
+            # Finish processing the popup selection before replacing its widgets.
+            QTimer.singleShot(0, self, lambda: self.switch_language(code))
+
+    def switch_language(self, code):
+        if code not in LANGUAGES or code == language():
+            return
+        if not self.notes.flush():
+            self.languages.setCurrentIndex(self.languages.findData(language()))
+            QMessageBox.warning(self, tr("Notlar kaydedilemedi"), self.notes.status.toolTip())
+            return
+        old = language()
+        self.state["language"] = code
+        if not self.save():
+            self.state["language"] = old
+            self.languages.setCurrentIndex(self.languages.findData(old))
+            return
+        index = self.pages.currentIndex()
+        calc, conv, circuit = (self.pages.widget(i) for i in range(3))
+        timer, stopwatch, alarm, notes = self.timer, self.stopwatch, self.alarm, self.notes
+        previous = self.takeCentralWidget()
+        previous.hide()
+        self._build()
+        def number_text(text):
+            return normalize_digits(text).replace(",", ".").replace(".", decimal_mark())
+
+        self.calc.load(number_text(calc.edit.text()) if calc.finished else calc.edit.text())
+        self.calc.edit.setCursorPosition(calc.edit.cursorPosition())
+        if calc.finished:
+            self.calc.finished = True
+            self.calc.edit.setProperty("answerSelected", True)
+            self.calc.edit.selectAll()
+        if calc.keys["2nd"].isChecked():
+            self.calc.keys["2nd"].click()
+
+        new_conv = self.pages.widget(1)
+        new_conv.category.setCurrentIndex(new_conv.category.findData(conv.category.currentData()))
+        for source, target in zip(conv.units, new_conv.units):
+            target.setCurrentIndex(target.findData(source.currentData()))
+        side = conv._edited
+        new_conv.inputs[side].setText(number_text(conv.inputs[side].text()))
+        new_conv._update(side)
+        new_circuit = self.pages.widget(2)
+        new_circuit.mode.setCurrentIndex(circuit.mode.currentIndex())
+        new_circuit.pair.setCurrentIndex(circuit.pair.currentIndex())
+        for (_, old_field, old_unit), (_, field, unit) in zip(circuit.fields, new_circuit.fields):
+            unit.setCurrentIndex(old_unit.currentIndex())
+            field.setText(number_text(old_field.text()))
+        self.timer.clock = timer.clock
+        self.timer.name.setText(timer.name.text())
+        self.timer.sync_fields()
+        self.timer.refresh()
+        self.stopwatch.clock = stopwatch.clock
+        self.stopwatch.rebuild_laps()
+        self.stopwatch.refresh()
+        self.alarm.time.setTime(alarm.time.time())
+        self.alarm.name.setText(alarm.name.text())
+        for new, prior in zip(self.alarm.buttons, alarm.buttons):
+            new.setChecked(prior.isChecked())
+        self.alarm.listing.setCurrentRow(alarm.listing.currentRow())
+        if notes.listing.currentRow() >= 0:
+            self.notes.listing.setCurrentRow(notes.listing.currentRow())
+            self.notes.search.setText(notes.search.text())
+        self.select(index)
         self.last_second = None
-        QTimer.singleShot(0, self.tick)
+        self.tick()
+        previous.deleteLater()
 
     def select(self, index):
         self.links[index].setChecked(True)
         for i, btn in enumerate(self.links):
             btn.setIcon(icon(NAV[i][0], MINT if i == index else MUTED))
         self.pages.setCurrentIndex(index)
-        self.title.setText(NAV[index][2])
+        self.title.setText(tr(NAV[index][2]))
+        self._fit_heading()
         if index == 0:
             self.calc.edit.setFocus()
         if index == 6:
             self.world.tick()
+
+    def _fit_heading(self):
+        reserved = self.title.sizeHint().width() + self.local.sizeHint().width() + 520
+        self.date.setVisible(self.width() > reserved + self.date.sizeHint().width())
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, "languages"):
+            self._fit_heading()
 
     def save(self):
         payload = json.dumps(self.state, ensure_ascii=False, allow_nan=False, indent=2).encode()
@@ -166,7 +267,7 @@ class Window(QMainWindow):
     def sync_sound(self):
         active = self.state.get("sound", True)
         self.sound.setIcon(icon("sound" if active else "mute", MINT if active else MUTED))
-        self.sound.setToolTip("Bildirim sesini kapat" if active else "Bildirim sesini aç")
+        self.sound.setToolTip(tr("Bildirim sesini kapat") if active else tr("Bildirim sesini aç"))
         self.sound.setAccessibleName(self.sound.toolTip())
 
     def change_sound(self):
@@ -202,7 +303,7 @@ class Window(QMainWindow):
     def tick(self):
         if self.timer.clock.poll():
             self.timer.refresh()
-            self.notify("Zamanlayıcı", self.timer.name.text().strip() or "Süre doldu")
+            self.notify(tr("Zamanlayıcı"), self.timer.name.text().strip() or tr("Süre doldu"))
         elif self.timer.clock.running:
             self.timer.tick()
         now = datetime.now()
@@ -210,45 +311,46 @@ class Window(QMainWindow):
             return
         self.last_second = now.replace(microsecond=0)
         self.local.setText(now.strftime("%H:%M:%S"))
-        self.date.setText(f"{now.day} {MONTHS[now.month-1]}  ·  {DAYS[now.weekday()]}")
+        self.date.setText(self.locale_data.toString(QDate.currentDate(), "ddd, MMM d" if language() == "en"
+                                                else "M月d日 ddd" if language() in ("zh", "ja") else "ddd d MMM"))
+        self._fit_heading()
         if self.world.isVisible():
             self.world.tick()
         due = self.alarm.book.poll()
         if due:
             self.alarm.changed()
             for a in due:
-                self.notify(f"Alarm   {a.hour:02}:{a.minute:02}", a.label or "Alarm zamanı",
+                self.notify(f"{tr('Alarm')}   {a.hour:02}:{a.minute:02}", a.label or tr("Alarm zamanı"),
                             lambda key=a.id: self.snooze(key))
         pending = [a.next_at for a in self.alarm.book.alarms if a.enabled]
         if self.timer.clock.running:
-            status = "Sayaç   " + duration(self.timer.clock.remaining)
+            status = tr("Sayaç") + "   " + duration(self.timer.clock.remaining)
         elif self.stopwatch.clock.running:
-            status = "Kronometre   " + duration(int(self.stopwatch.clock.elapsed))
+            status = tr("Kronometre") + "   " + duration(int(self.stopwatch.clock.elapsed))
         elif pending:
-            status = "Alarm   " + min(pending).strftime("%d.%m  %H:%M")
+            status = tr("Alarm") + "   " + min(pending).strftime("%d.%m  %H:%M")
         else:
-            status = "Luma    /    1.0"
+            status = "Luna Calculator    /    1.1"
         self.status.setText(status)
 
     def closeEvent(self, event):
         if (self.timer.clock.running or self.stopwatch.clock.running
                 or any(a.enabled for a in self.alarm.book.alarms)):
             answer = QMessageBox.question(
-                self, "Luma kapatılsın mı?",
-                "Kapatırsanız sayaçlar durur ve alarmlar uygulama kapalıyken çalmaz. "
-                "Çalışmaya devam etmeleri için pencereyi küçültebilirsiniz.\n\nYine de kapatılsın mı?",
+                self, tr("Luna Calculator kapatılsın mı?"),
+                tr("Çıkarsanız sayaçlar durur ve alarmlar çalmaz. Çalışmaya devam etmeleri için pencereyi küçültün. Yine de çıkılsın mı?"),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No)
             if answer != QMessageBox.StandardButton.Yes:
                 event.ignore()
                 return
         if not self.notes.flush():
-            QMessageBox.warning(self, "Notlar kaydedilemedi",
-                                self.notes.status.toolTip() + "\nNotu dışa aktararak koruyabilirsiniz.")
+            QMessageBox.warning(self, tr("Notlar kaydedilemedi"),
+                                self.notes.status.toolTip() + "\n" + tr("Notu dışa aktararak koruyabilirsiniz."))
             event.ignore()
             return
         if not self.save():
-            if QMessageBox.question(self, "Kayıt hatası", "Ayarlar kaydedilemedi. Yine de çıkılsın mı?") != QMessageBox.StandardButton.Yes:
+            if QMessageBox.question(self, tr("Kayıt hatası"), tr("Ayarlar kaydedilemedi. Yine de çıkılsın mı?")) != QMessageBox.StandardButton.Yes:
                 event.ignore()
                 return
         self.clock_timer.stop()

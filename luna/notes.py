@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QMessageBox, QPlainTextEdit, QStyle, QStyledItemDelegate, QWidget,
 )
 
+from .i18n import tr
 from .ui import button, column, label, panel, row
 
 
@@ -55,7 +56,10 @@ class _Preview(QStyledItemDelegate):
             visible = painter.fontMetrics().elidedText(
                 text or "", Qt.TextElideMode.ElideRight, max(0, rect.width() - 24)
             )
-            painter.drawText(rect.left() + 12, rect.top() + 24 + 20 * line, visible)
+            area = rect.adjusted(12, 7 + 22 * line, -12, 0)
+            area.setHeight(23)
+            alignment = QStyle.visualAlignment(option.direction, Qt.AlignmentFlag.AlignLeading)
+            painter.drawText(area, alignment | Qt.AlignmentFlag.AlignVCenter, visible)
         painter.restore()
 
 
@@ -75,10 +79,10 @@ class NotesPage(QWidget):
             self._notes = []
             self.sidebar.setEnabled(False)
             self.writing.setEnabled(False)
-            self.status.setText("Notlar açılamadı")
+            self.status.setText(tr("Notlar açılamadı"))
             self.editor.setPlaceholderText(
-                f"Mevcut not dosyası korunuyor. Dosyayı kontrol edip uygulamayı yeniden açın.\n\n"
-                f"{self.path}\n{error}"
+                tr("Mevcut not dosyası korunuyor. Dosyayı kontrol edip uygulamayı yeniden açın.")
+                + f"\n\n{self.path}\n{error}"
             )
             return
         self._rebuild(0)
@@ -98,22 +102,24 @@ class NotesPage(QWidget):
         layout.addWidget(self.writing, 7)
         side = column(self.sidebar, gap=10, pad=14)
         header = row()
-        header.addWidget(label("Notlar", "heading"))
+        header.addWidget(label(tr("Notlar"), "heading"))
         header.addStretch()
         self.count = label("", "muted")
+        self.count.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         header.addWidget(self.count)
         side.addLayout(header)
-        new = button("Yeni not", self._new, "primary", "plus")
-        new.setToolTip("Yeni not oluştur (Ctrl+N)")
+        new = button(tr("Yeni not"), self._new, "primary", "plus")
+        new.setToolTip(tr("Yeni not oluştur (Ctrl+N)"))
         side.addWidget(new)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Notlarda ara…")
+        self.search.setPlaceholderText(tr("Notlarda ara…"))
         self.search.setClearButtonEnabled(True)
-        self.search.setToolTip("Başlıkta ve içerikte ara (Ctrl+F)")
+        self.search.setToolTip(tr("Başlıkta ve içerikte ara (Ctrl+F)"))
         self.search.textChanged.connect(self._filter)
         self.search.returnPressed.connect(self._open_match)
         side.addWidget(self.search)
-        self.no_match = label("Eşleşen not yok", "muted")
+        self.no_match = label(tr("Eşleşen not yok"), "muted")
+        self.no_match.setWordWrap(True)
         self.no_match.setAlignment(Qt.AlignmentFlag.AlignCenter)
         side.addWidget(self.no_match)
         self.listing = QListWidget()
@@ -124,24 +130,24 @@ class NotesPage(QWidget):
         self.listing.setStyleSheet("QListWidget {background:transparent; border:none; padding:0;}")
         self.listing.currentRowChanged.connect(self._select)
         side.addWidget(self.listing, 1)
-        side.addWidget(button("Metin içe aktar", self._import, "flat", "file"))
+        side.addWidget(button(tr("Metin içe aktar"), self._import, "flat", "file"))
 
         main = column(self.writing, gap=12, pad=16)
         tools = row(gap=6)
-        tools.addWidget(button("Kopyala", self._copy, "flat", "copy"))
-        tools.addWidget(button("Dışa aktar", self._export, "flat", "save"))
+        tools.addWidget(button(tr("Kopyala"), self._copy, "flat", "copy"))
+        tools.addWidget(button(tr("Dışa aktar"), self._export, "flat", "save"))
         tools.addStretch()
-        tools.addWidget(button("Sil", self._delete, "flat", "trash"))
+        tools.addWidget(button(tr("Sil"), self._delete, "flat", "trash"))
         main.addLayout(tools)
         self.title = QLineEdit()
-        self.title.setPlaceholderText("Not başlığı")
+        self.title.setPlaceholderText(tr("Not başlığı"))
         self.title.setStyleSheet(
             "QLineEdit {background:transparent; border:none; font-size:21px; font-weight:600; padding:3px;}"
         )
         self.title.textChanged.connect(self._edit)
         main.addWidget(self.title)
         self.editor = QPlainTextEdit()
-        self.editor.setPlaceholderText("Notunu buraya yaz…")
+        self.editor.setPlaceholderText(tr("Notunu buraya yaz…"))
         self.editor.setTabChangesFocus(True)
         self.editor.setStyleSheet("QPlainTextEdit {padding:10px; font-size:15px;}")
         self.editor.textChanged.connect(self._edit)
@@ -160,14 +166,17 @@ class NotesPage(QWidget):
             self._snapshot = self.path.read_bytes()
         except FileNotFoundError:
             return [{"title": "", "text": ""}]
-        notes = json.loads(self._snapshot.decode("utf-8-sig"))
+        try:
+            notes = json.loads(self._snapshot.decode("utf-8-sig"))
+        except (ValueError, RecursionError) as error:
+            raise ValueError(tr("Geçersiz not biçimi.")) from error
         if not isinstance(notes, list) or any(
             not isinstance(note, dict)
             or not all(isinstance(note.get(key), str) for key in ("title", "text"))
             for note in notes
         ):
-            raise ValueError("Geçersiz not biçimi.")
-        self.status.setText("Kaydedildi")
+            raise ValueError(tr("Geçersiz not biçimi."))
+        self.status.setText(tr("Kaydedildi"))
         return notes or [{"title": "", "text": ""}]
 
     def _rebuild(self, active: int):
@@ -183,8 +192,8 @@ class NotesPage(QWidget):
 
     @staticmethod
     def _preview(item, note):
-        item.setText(note["title"].strip() or "Başlıksız not")
-        preview = " ".join(note["text"][:150].split()) or "Henüz içerik yok"
+        item.setText(note["title"].strip() or tr("Başlıksız not"))
+        preview = " ".join(note["text"][:150].split()) or tr("Henüz içerik yok")
         item.setData(Qt.ItemDataRole.UserRole, preview)
 
     def _select(self, index):
@@ -198,7 +207,8 @@ class NotesPage(QWidget):
         self._update_stats(note["text"])
 
     def _update_stats(self, body):
-        self.stats.setText(f"{len(body.split())} kelime  ·  {len(body)} karakter")
+        self.stats.setText(tr("{words} kelime  ·  {chars} karakter",
+                              words=len(body.split()), chars=len(body)))
 
     def _search(self):
         self.search.setFocus()
@@ -242,7 +252,7 @@ class NotesPage(QWidget):
     def _changed(self):
         self._dirty = True
         if not self._save_timer.isActive():
-            self.status.setText("Kaydediliyor…")
+            self.status.setText(tr("Kaydediliyor…"))
             self._save_timer.start()
 
     def flush(self) -> bool:
@@ -254,11 +264,11 @@ class NotesPage(QWidget):
             self.path.parent.mkdir(parents=True, exist_ok=True)
             current = self.path.read_bytes() if self.path.exists() else None
             if current != self._snapshot:
-                raise OSError("Dosya başka bir yerde değiştirildi. Notunuzu dışa aktarın.")
+                raise OSError(tr("Dosya başka bir yerde değiştirildi. Notunuzu dışa aktarın."))
             data = json.dumps(self._notes, ensure_ascii=False, indent=2).encode("utf-8")
             _write(self.path, data)
         except (OSError, UnicodeError) as error:
-            self.status.setText("Kaydedilemedi")
+            self.status.setText(tr("Kaydedilemedi"))
             self.status.setToolTip(str(error))
             self.status.setStyleSheet("color:#ff9e95")
             return False
@@ -266,7 +276,7 @@ class NotesPage(QWidget):
         self._dirty = False
         self.status.setToolTip("")
         self.status.setStyleSheet("")
-        self.status.setText("Kaydedildi")
+        self.status.setText(tr("Kaydedildi"))
         return True
 
     def _copy(self):
@@ -278,21 +288,21 @@ class NotesPage(QWidget):
                 return
             QApplication.clipboard().setText(body)
         if not self._dirty:
-            self.status.setText("Kopyalandı")
+            self.status.setText(tr("Kopyalandı"))
 
     def _delete(self):
         if not self.flush():
-            QMessageBox.warning(self, "Not silinemedi", self.status.toolTip())
+            QMessageBox.warning(self, tr("Not silinemedi"), self.status.toolTip())
             return
         box = QMessageBox(self)
-        box.setWindowTitle("Notu sil")
+        box.setWindowTitle(tr("Notu sil"))
         box.setTextFormat(Qt.TextFormat.PlainText)
-        title = self.title.text().strip() or "Başlıksız not"
+        title = self.title.text().strip() or tr("Başlıksız not")
         if len(title) > 70:
             title = title[:69] + "…"
-        box.setText(f"“{title}” silinsin mi?")
-        remove = box.addButton("Sil", QMessageBox.ButtonRole.DestructiveRole)
-        cancel = box.addButton("Vazgeç", QMessageBox.ButtonRole.RejectRole)
+        box.setText(tr("“{title}” silinsin mi?", title=title))
+        remove = box.addButton(tr("Sil"), QMessageBox.ButtonRole.DestructiveRole)
+        cancel = box.addButton(tr("Vazgeç"), QMessageBox.ButtonRole.RejectRole)
         box.setDefaultButton(cancel)
         box.exec()
         if box.clickedButton() != remove:
@@ -305,16 +315,21 @@ class NotesPage(QWidget):
         self.flush()
 
     def _import(self):
-        name, _ = QFileDialog.getOpenFileName(self, "Metin içe aktar", "", "Metin (*.txt *.md)")
+        name, _ = QFileDialog.getOpenFileName(
+            self, tr("Metin içe aktar"), "", tr("Metin (*.txt *.md)")
+        )
         if not name:
             return
         path = Path(name)
         try:
             if path.stat().st_size > 2 * 1024 * 1024:
-                raise ValueError("En fazla 2 MB boyutunda bir metin dosyası seçin.")
+                raise ValueError(tr("En fazla 2 MB boyutunda bir metin dosyası seçin."))
             body = path.read_text(encoding="utf-8-sig")
+        except UnicodeDecodeError:
+            QMessageBox.warning(self, tr("Dosya açılamadı"), tr("UTF-8 kodlu bir metin dosyası seçin."))
+            return
         except (OSError, ValueError) as error:
-            QMessageBox.warning(self, "Dosya açılamadı", str(error))
+            QMessageBox.warning(self, tr("Dosya açılamadı"), str(error))
             return
         if len(self._notes) == 1 and not any(self._notes[0].values()):
             self._notes.clear()
@@ -324,14 +339,16 @@ class NotesPage(QWidget):
         self.editor.setFocus()
 
     def _export(self):
-        title = re.sub(r'[<>:"/\\|?*]', "_", self.title.text()).strip()[:100] or "Not"
-        name, _ = QFileDialog.getSaveFileName(self, "Notu dışa aktar", title + ".txt", "Metin (*.txt)")
+        title = re.sub(r'[<>:"/\\|?*]', "_", self.title.text()).strip()[:100] or tr("Not")
+        name, _ = QFileDialog.getSaveFileName(
+            self, tr("Notu dışa aktar"), title + ".txt", tr("Metin (*.txt)")
+        )
         if not name:
             return
         try:
             path = Path(name)
             if path.resolve() == self.path.resolve():
-                raise OSError("Not defterinin üzerine yazılamaz. Başka bir ad seçin.")
+                raise OSError(tr("Not defterinin üzerine yazılamaz. Başka bir ad seçin."))
             _write(path, self.editor.toPlainText().encode("utf-8"))
         except (OSError, UnicodeError) as error:
-            QMessageBox.warning(self, "Dosya yazılamadı", str(error))
+            QMessageBox.warning(self, tr("Dosya yazılamadı"), str(error))

@@ -7,6 +7,8 @@ from math import isfinite
 from time import monotonic
 from uuid import uuid4
 
+from .i18n import tr
+
 
 class Stopwatch:
     """Lap times are cumulative seconds from the start, excluding pauses."""
@@ -48,7 +50,7 @@ class Stopwatch:
 
 def _seconds(value: float) -> float:
     if not isfinite(value) or value < 0:
-        raise ValueError("Süre sıfır veya pozitif, sonlu bir sayı olmalı.")
+        raise ValueError(tr("Süre sıfır veya pozitif, sonlu bir sayı olmalı."))
     return float(value)
 
 
@@ -122,13 +124,13 @@ class Alarm:
 
     def __post_init__(self) -> None:
         if type(self.hour) is not int or self.hour not in range(24):
-            raise ValueError("Saat 0 ile 23 arasında olmalı.")
+            raise ValueError(tr("Saat 0 ile 23 arasında olmalı."))
         if type(self.minute) is not int or self.minute not in range(60):
-            raise ValueError("Dakika 0 ile 59 arasında olmalı.")
+            raise ValueError(tr("Dakika 0 ile 59 arasında olmalı."))
         if any(type(d) is not int or d not in range(7) for d in self.weekdays):
-            raise ValueError("Geçersiz gün seçimi.")
+            raise ValueError(tr("Geçersiz gün seçimi."))
         if not isinstance(self.label, str) or not isinstance(self.id, str) or not self.id:
-            raise ValueError("Alarm adı veya kimliği geçersiz.")
+            raise ValueError(tr("Alarm adı veya kimliği geçersiz."))
         self.weekdays = tuple(sorted(set(self.weekdays)))
         self.label = self.label.strip()
 
@@ -197,7 +199,7 @@ class Alarms:
         for alarm in self.alarms:
             if alarm.id == alarm_id:
                 return alarm
-        raise KeyError("Alarm bulunamadı.")
+        raise KeyError(tr("Alarm bulunamadı."))
 
     def toggle(self, alarm_id: str, enabled: bool | None = None) -> None:
         alarm = self._find(alarm_id)
@@ -216,7 +218,7 @@ class Alarms:
 
     def snooze(self, alarm_id: str, minutes: int = 5) -> None:
         if not isfinite(minutes) or minutes <= 0:
-            raise ValueError("Erteleme süresi pozitif olmalı.")
+            raise ValueError(tr("Erteleme süresi pozitif olmalı."))
         alarm = self._find(alarm_id)
         alarm.next_at = self._clock() + timedelta(minutes=minutes)
         alarm.snoozed = True

@@ -12,9 +12,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from luma.main import Window, load_state
-from luma.ui import STYLE
-from luma.world import CITIES
+from luna.main import Window, load_state
+from luna.ui import STYLE
+from luna.world import CITIES
 
 
 class DesktopTests(TestCase):
@@ -62,21 +62,21 @@ class DesktopTests(TestCase):
         self.assertEqual(calc.result.text(), "27")
         for name in ("AC", "sin", "3", "0", ")", "="):
             calc.keys[name].click()
-        self.assertEqual(calc.result.text(), "0,5")
+        self.assertEqual(calc.result.text(), "0.5")
         calc.mem("M+")
         self.assertAlmostEqual(calc.memory, 0.5)
         calc.load("1/0")
         calc.commit()
-        self.assertIn("Sıfıra", calc.result.text())
+        self.assertIn("Cannot divide by zero", calc.result.text())
         self.assertEqual(len(load_state(self.win.path)["history"]), 3)
 
     def test_unit_swap_and_reverse_edit(self):
         conv = self.win.pages.widget(1)
         self.assertEqual(conv.inputs[1].text(), "1000")
         conv.inputs[1].setText("500")
-        self.assertEqual(conv.inputs[0].text(), "0,5")
+        self.assertEqual(conv.inputs[0].text(), "0.5")
         conv.swap.click()
-        self.assertEqual([item.text() for item in conv.inputs], ["500", "0,5"])
+        self.assertEqual([item.text() for item in conv.inputs], ["500", "0.5"])
         for i in range(conv.category.count()):
             conv.category.setCurrentIndex(i)
             self.assertTrue(conv.inputs[1].text(), conv.category.currentText())

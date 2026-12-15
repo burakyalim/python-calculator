@@ -1,41 +1,55 @@
-"""Start the Luma desktop app."""
-import sys
+"""Start the Luna Calculator desktop app."""
 import os
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import PySide6
-from PySide6.QtCore import QLocale, QLockFile, QStandardPaths, QTranslator
+from PySide6.QtCore import QEvent, QIODevice, QLockFile, QSaveFile, QStandardPaths
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from luma.main import Window
-from luma.ui import STYLE
+from luna.main import Window
+from luna.i18n import LANGUAGES, tr
+
+
+def migrate_data(path):
+    """Copy the old app's files on first use. Never alter the originals."""
+    legacy = path.parent / "Luma"
+    if not legacy.is_dir() or (path / "preferences.json").exists():
+        return
+    # Copy preferences last so that an interrupted import can be resumed.
+    for name in ("notes.json", "preferences.json"):
+        source = legacy / name
+        if not source.is_file() or (path / name).exists():
+            continue
+        data = source.read_bytes()
+        dest = QSaveFile(str(path / name))
+        if not (dest.open(QIODevice.OpenModeFlag.WriteOnly)
+                and dest.write(data) == len(data) and dest.commit()):
+            raise OSError(dest.errorString())
 
 
 def main():
     smoke = sys.argv[1:] == ["--self-test"]
     if smoke:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
-    QLocale.setDefault(QLocale("tr_TR"))
     app = QApplication(sys.argv)
-    app.setApplicationName("Luma")
+    app.setApplicationName("Luna Calculator")
     app.setStyle("Fusion")
-    localize = QTranslator(app)
-    translations = Path(PySide6.__file__).parent / "translations"
-    if localize.load("qtbase_tr", str(translations)):
-        app.installTranslator(localize)
-    app.setStyleSheet(STYLE)
     if smoke:
-        # Use an isolated folder, even when testing the packaged executable.
         with TemporaryDirectory() as folder:
             window = Window(Path(folder))
             window.show()
-            for page in range(window.pages.count()):
-                window.select(page)
-                app.processEvents()
+            passed = window.languages.currentData() == "en" and window.pages.count() == 8
+            for code in LANGUAGES:
+                window.switch_language(code)
+                app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+                passed &= window.languages.currentData() == code
+                for page in range(window.pages.count()):
+                    window.select(page)
+                    app.processEvents()
             window.calc.load("√(3² + 4²)")
             window.calc.commit()
-            passed = window.calc.result.text() == "5" and window.pages.count() == 8
+            passed &= window.calc.result.text() == "5"
             window.close()
             return 0 if passed else 1
     path = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation))
@@ -43,11 +57,13 @@ def main():
         path.mkdir(parents=True, exist_ok=True)
         lock = QLockFile(str(path / "session.lock"))
         if not lock.tryLock(100):
-            QMessageBox.information(None, "Luma", "Luma zaten açık veya veri klasörüne erişilemiyor.")
+            QMessageBox.information(None, app.applicationName(),
+                                    tr("Luna Calculator zaten açık veya veri klasörüne erişilemiyor."))
             return 1
+        migrate_data(path)
         window = Window(path)
     except (OSError, ValueError, OverflowError) as error:
-        QMessageBox.critical(None, "Luma", f"Veri klasörü açılamadı.\n{path}\n{error}")
+        QMessageBox.critical(None, app.applicationName(), f"{tr('Veri klasörü açılamadı.')}\n{path}\n{error}")
         return 1
     window.show()
     return app.exec()

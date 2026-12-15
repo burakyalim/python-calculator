@@ -1,7 +1,7 @@
 import math
 from unittest import TestCase
 
-from luma.electronics import calculate
+from luna.electronics import calculate
 
 
 class CircuitTests(TestCase):

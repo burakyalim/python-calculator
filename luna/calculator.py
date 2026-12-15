@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 )
 
 from .engine import evaluate, format_number
+from .i18n import decimal_mark, language, normalize_digits, tr
 from .ui import MINT, button, column, icon, label, panel, row
 
 ALIGN = Qt.AlignmentFlag
@@ -51,6 +52,11 @@ QPushButton#sample:hover {color:#9af5d7; background:#304942;}
 """
 
 
+def math_label(text):
+    # Qt mirrors isolated punctuation in RTL button labels.
+    return f"\u200e{text}\u200e" if language() == "ar" else text
+
+
 class Expression(QLineEdit):
     equals = Signal()
     cleared = Signal()
@@ -77,8 +83,11 @@ class CalculatorPage(QWidget):
         self.finished = False
         self.setStyleSheet(CALC_STYLE)
         root = row(self, gap=16)
-        left = column(gap=12)
-        root.addLayout(left, 5)
+        # Keep the conventional order of keys and mathematical expressions in RTL locales.
+        keypad = QWidget()
+        keypad.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        left = column(keypad, gap=12)
+        root.addWidget(keypad, 5)
 
         display = QFrame()
         display.setObjectName("screen")
@@ -89,7 +98,7 @@ class CalculatorPage(QWidget):
         self.mode = QButtonGroup(self)
         for text in ("DEG", "RAD"):
             b = button(text, self.change_mode, "flat")
-            b.setToolTip("Derece" if text == "DEG" else "Radyan")
+            b.setToolTip(tr("Derece") if text == "DEG" else tr("Radyan"))
             b.setFixedSize(49, 29)
             b.setCheckable(True)
             self.mode.addButton(b)
@@ -99,19 +108,19 @@ class CalculatorPage(QWidget):
         self.mem_buttons = {}
         for name, tip in (("MC", "Belleği temizle"), ("MR", "Belleği getir"),
                           ("M+", "Belleğe ekle"), ("M−", "Bellekten çıkar")):
-            b = button(name, lambda _=False, op=name: self.mem(op), "flat")
+            b = button(math_label(name), lambda _=False, op=name: self.mem(op), "flat")
             b.setFixedSize(41, 29)
-            b.setToolTip(tip)
+            b.setToolTip(tr(tip))
             self.mem_buttons[name] = b
             top.addWidget(b)
         self.copy = button("", self.copy_result, "flat", "copy")
         self.copy.setFixedSize(36, 29)
-        self.copy.setToolTip("Sonucu kopyala")
+        self.copy.setToolTip(tr("Sonucu kopyala"))
         top.addWidget(self.copy)
         self.edit = Expression()
         self.edit.setAlignment(ALIGN.AlignRight)
         self.edit.setMaxLength(1024)
-        self.edit.setPlaceholderText("İşlem girin")
+        self.edit.setPlaceholderText(tr("İşlem girin"))
         self.edit.setStyleSheet("border:0; background:transparent; color:#bacdc9; font-size:20px; padding:4px 6px;")
         self.edit.textEdited.connect(self.user_edited)
         self.edit.textChanged.connect(self.preview)
@@ -130,17 +139,18 @@ class CalculatorPage(QWidget):
         for r, keys in enumerate(KEYS):
             grid.setRowStretch(r, 1)
             for c, name in enumerate(keys):
-                key = button(name, lambda _=False, token=name: self.press(token))
+                key = button(math_label(decimal_mark() if name == "," else name),
+                             lambda _=False, token=name: self.press(token))
                 self.keys[name] = key
                 if name == "⌫":
                     key.setText("")
                     key.setIcon(icon("back", "#ffb5a5"))
                     key.setIconSize(QSize(22, 22))
-                    key.setToolTip("Son karakteri sil")
+                    key.setToolTip(tr("Son karakteri sil"))
                 if name == "2nd":
                     key.setCheckable(True)
-                    key.setToolTip("İkinci işlevler")
-                key.setAccessibleName(name)
+                    key.setToolTip(tr("İkinci işlevler"))
+                key.setAccessibleName(key.toolTip() or key.text())
                 style = ("equals" if name == "=" else "del" if name in ("AC", "⌫")
                          else "op" if c == 6 else "fn" if r == 0 or c < 3 else "digit")
                 key.setProperty("key", style)
@@ -156,10 +166,10 @@ class CalculatorPage(QWidget):
         root.addWidget(right, 2)
         side = column(right, 9, 15)
         title = row(gap=6)
-        title.addWidget(label("Geçmiş", "heading"))
+        title.addWidget(label(tr("Geçmiş"), "heading"))
         title.addStretch()
         self.trash = button("", self.erase_history, "flat", "trash")
-        self.trash.setToolTip("Geçmişi temizle")
+        self.trash.setToolTip(tr("Geçmişi temizle"))
         title.addWidget(self.trash)
         side.addLayout(title)
         self.stack = QStackedWidget()
@@ -169,7 +179,7 @@ class CalculatorPage(QWidget):
         glyph = label("")
         glyph.setPixmap(icon("history", "#778598", 38).pixmap(38, 38))
         blank.addWidget(glyph, 0, ALIGN.AlignCenter)
-        blank.addWidget(label("Henüz işlem yok", "muted"), 0, ALIGN.AlignCenter)
+        blank.addWidget(label(tr("Henüz işlem yok"), "muted"), 0, ALIGN.AlignCenter)
         blank.addStretch()
         self.stack.addWidget(self.empty)
         self.listing = QListWidget()
@@ -178,9 +188,9 @@ class CalculatorPage(QWidget):
         self.listing.itemActivated.connect(self.recall)
         self.stack.addWidget(self.listing)
         side.addWidget(self.stack, 1)
-        side.addWidget(label("Hızlı örnekler", "heading"))
+        side.addWidget(label(tr("Hızlı örnekler"), "heading"))
         for example in ("sin(30) + cos(60)", "√(3² + 4²)", "2π × 50"):
-            side.addWidget(button(example, lambda _=False, s=example: self.load(s), "sample"))
+            side.addWidget(button(math_label(example), lambda _=False, s=example: self.load(s), "sample"))
         self.render_history()
         self.preview()
         self.update_memory()
@@ -211,6 +221,7 @@ class CalculatorPage(QWidget):
         px = 15 if error else min(43, max(18, int((self.result.width() - 20) / (0.63 * length))))
         color = "#ffb5a5" if error else "#f4fbfa"
         self.result.setStyleSheet(f"color:{color}; font-size:{px}px; font-weight:600; padding-right:6px;")
+        self.result.setWordWrap(error)
         self.result.setText(text)
         self.result.setToolTip(text if error else "")
 
@@ -243,7 +254,7 @@ class CalculatorPage(QWidget):
         if name == "2nd":
             for original, other in ALT.items():
                 k = self.keys[original]
-                k.setText(other if self.keys["2nd"].isChecked() else original)
+                k.setText(math_label(other if self.keys["2nd"].isChecked() else original))
                 k.setAccessibleName(k.text())
             return
         if self.keys["2nd"].isChecked():
@@ -268,7 +279,7 @@ class CalculatorPage(QWidget):
         if name == "±":
             self.load(f"−({self.edit.text()})" if self.edit.text() else "−")
             return
-        token = INSERT.get(name, name + "(" if name in FUNCTIONS else name)
+        token = decimal_mark() if name == "," else INSERT.get(name, name + "(" if name in FUNCTIONS else name)
         if name in FUNCTIONS and (selected or (self.edit.text() and self.edit.text()[-1] in "0123456789π²³!)")):
             if selected:
                 self.edit.insert(token + selected + ")")
@@ -314,6 +325,10 @@ class CalculatorPage(QWidget):
         self.stack.setCurrentIndex(int(bool(self.history)))
         self.trash.setEnabled(bool(self.history))
         for expr, answer, mode in self.history:
+            try:
+                answer = format_number(float(normalize_digits(answer).replace(",", ".")))
+            except ValueError:
+                pass
             entry = QListWidgetItem()
             entry.setSizeHint(QSize(0, 64))
             entry.setToolTip(f"{expr} = {answer}  ({mode})")
@@ -322,14 +337,15 @@ class CalculatorPage(QWidget):
             card.setCursor(Qt.CursorShape.PointingHandCursor)
             layout = column(card, 3, 6)
             for text, style in ((expr, "muted"), (answer, "accent")):
-                line = label(text, style)
+                line = label(math_label(text), style)
+                line.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
                 line.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
                 line.setAlignment(ALIGN.AlignRight | ALIGN.AlignVCenter)
                 layout.addWidget(line)
             self.listing.setItemWidget(entry, card)
 
     def erase_history(self):
-        if QMessageBox.question(self, "Geçmiş", "Tüm işlem geçmişi silinsin mi?") == QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, tr("Geçmiş"), tr("Tüm işlem geçmişi silinsin mi?")) == QMessageBox.StandardButton.Yes:
             self.history.clear()
             self.render_history()
             self.save()
@@ -342,10 +358,10 @@ class CalculatorPage(QWidget):
             return
         QApplication.clipboard().setText(format_number(value))
         self.copy.setIcon(icon("tick", MINT))
-        QTimer.singleShot(1300, lambda: self.copy.setIcon(icon("copy")))
+        QTimer.singleShot(1300, self, lambda: self.copy.setIcon(icon("copy")))
 
     def update_memory(self):
-        self.mem_buttons["MR"].setToolTip("Bellek   " + format_number(self.memory))
+        self.mem_buttons["MR"].setToolTip(tr("Bellek") + "   " + format_number(self.memory))
         self.mem_buttons["MR"].setStyleSheet("color:#88ebce" if self.memory else "")
 
     def mem(self, op):
@@ -362,7 +378,7 @@ class CalculatorPage(QWidget):
                 self.display(str(exc), True)
                 return
         if not math.isfinite(new):
-            self.display("Bellek sınırı aşıldı.", True)
+            self.display(tr("Bellek sınırı aşıldı."), True)
             return
         self.memory = self.state["memory"] = new
         self.update_memory()

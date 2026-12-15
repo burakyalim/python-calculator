@@ -2,7 +2,7 @@ import json
 import unittest
 from datetime import datetime, timedelta
 
-from luma.clocks import Alarms, Countdown, Stopwatch
+from luna.clocks import Alarms, Countdown, Stopwatch
 
 
 class DurationTests(unittest.TestCase):

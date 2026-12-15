@@ -6,6 +6,7 @@ from PySide6.QtCore import QLineF, QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import QApplication, QComboBox, QLineEdit, QWidget
 
+from .i18n import language, local_number, normalize_digits, tr
 from .ui import MINT, button, column, label, panel, row
 
 
@@ -15,6 +16,10 @@ _MODES = {
     "parallel": "Paralel dirençler",
     "divider": "Gerilim bölücü",
     "rc": "RC alçak geçiren filtre",
+}
+_PAIRS = {
+    "UR": "Gerilim ve direnç", "UI": "Gerilim ve akım", "IR": "Akım ve direnç",
+    "UP": "Gerilim ve güç", "IP": "Akım ve güç", "PR": "Güç ve direnç",
 }
 _FORMULAS = {
     "UR": "I = U / R", "UI": "R = U / I", "IR": "U = I × R",
@@ -28,9 +33,9 @@ _NAMES = {
     "Req": "Eşdeğer direnç", "U2": "Çıkış gerilimi", "fc": "Kesim frekansı",
     "tau": "Zaman sabiti", "ratio": "Gerilim oranı",
 }
-_SAMPLES = {"U": ("12", "V"), "I": ("12", "mA"), "R": ("1", "kΩ"),
-            "P": ("144", "mW"), "C": ("100", "nF"), "R1": ("1", "kΩ"),
-            "R2": ("2,2", "kΩ"), "R3": ("", "kΩ")}
+_SAMPLES = {"U": (12, "V"), "I": (12, "mA"), "R": (1, "kΩ"),
+            "P": (144, "mW"), "C": (100, "nF"), "R1": (1, "kΩ"),
+            "R2": (2.2, "kΩ"), "R3": (None, "kΩ")}
 _BASE = {"U": "V", "I": "A", "R": "Ω", "P": "W", "C": "F",
          "U2": "V", "Req": "Ω", "fc": "Hz", "tau": "s", "ratio": "%"}
 _PREFIXES = {"p": 1e-12, "n": 1e-9, "µ": 1e-6, "m": 1e-3, "": 1.0,
@@ -45,11 +50,11 @@ _INVALID = "Sayı, desteklenen aralığın dışında."
 def calculate(mode: str, values: dict[str, float]) -> dict[str, float]:
     """Compute unknown magnitudes in base SI units. Ratios are percentages."""
     if not all(math.isfinite(n) and n >= 0 for n in values.values()):
-        raise ValueError("Negatif olmayan, sonlu değerler girin.")
+        raise ValueError(tr("Negatif olmayan, sonlu değerler girin."))
     try:
         if mode == "ohm":
             if values.get("R") == 0:
-                raise ValueError("Direnç sıfırdan büyük olmalı.")
+                raise ValueError(tr("Direnç sıfırdan büyük olmalı."))
             u, i, r, p = (values.get(key) for key in "UIRP")
             if r is not None:
                 if u is not None:
@@ -59,7 +64,7 @@ def calculate(mode: str, values: dict[str, float]) -> dict[str, float]:
                 else:
                     out = {"U": math.sqrt(p * r), "I": math.sqrt(p / r)}
             elif not all(values.values()):
-                raise ValueError("Bu seçimde iki değer de sıfırdan büyük olmalı.")
+                raise ValueError(tr("Bu seçimde iki değer de sıfırdan büyük olmalı."))
             elif u is not None and i is not None:
                 out = {"R": u / i, "P": u * i}
             elif u is not None:
@@ -78,20 +83,20 @@ def calculate(mode: str, values: dict[str, float]) -> dict[str, float]:
         elif mode == "divider":
             total = math.fsum((values["R1"], values["R2"]))
             if total == 0:
-                raise ValueError("En az bir direnç sıfırdan büyük olmalı.")
+                raise ValueError(tr("En az bir direnç sıfırdan büyük olmalı."))
             ratio = values["R2"] / total
             out = {"U2": values["U"] * ratio, "I": values["U"] / total, "ratio": 100 * ratio}
         elif mode == "rc":
             tau = values["R"] * values["C"]
             if not tau:
-                raise ValueError("Direnç ve kapasitans sıfırdan büyük olmalı.")
+                raise ValueError(tr("Direnç ve kapasitans sıfırdan büyük olmalı."))
             out = {"fc": (1 / math.tau) / tau, "tau": tau}
         else:
-            raise ValueError("Geçersiz hesap türü.")
+            raise ValueError(tr("Geçersiz hesap türü."))
     except (OverflowError, ZeroDivisionError):
-        raise ValueError(_INVALID) from None
+        raise ValueError(tr(_INVALID)) from None
     if not all(math.isfinite(n) for n in out.values()):
-        raise ValueError(_INVALID)
+        raise ValueError(tr(_INVALID))
     return out
 
 
@@ -103,8 +108,8 @@ def _display(key, value):
                 value /= factor
                 unit = prefix + unit
                 break
-    number = f"{value:.7g}".replace(".", ",")
-    return f"%{number}" if unit == "%" else f"{number} {unit}"
+    number = local_number(value, 7)
+    return tr("%{number}", number=number) if unit == "%" else f"{number} {unit}"
 
 
 class _Schematic(QWidget):
@@ -237,27 +242,28 @@ class ElectronicsPage(QWidget):
         layout.addWidget(left, 46)
         layout.addWidget(right, 54)
         controls = column(left, gap=10, pad=20)
-        controls.addWidget(label("Devre hesabı", "heading"))
+        controls.addWidget(label(tr("Devre hesabı"), "heading"))
         self.mode = QComboBox()
-        self.mode.setAccessibleName("Devre hesabı")
+        self.mode.setAccessibleName(tr("Devre hesabı"))
         for key, name in _MODES.items():
-            self.mode.addItem(name, key)
+            self.mode.addItem(tr(name), key)
         controls.addWidget(self.mode)
-        self.pair_title = label("Bilinen değerler", "muted")
+        self.pair_title = label(tr("Bilinen değerler"), "muted")
         self.pair = QComboBox()
-        self.pair.setAccessibleName("Bilinen değerler")
-        for key in ("UR", "UI", "IR", "UP", "IP", "PR"):
-            first, second = key
-            self.pair.addItem(f"{_NAMES[first]} ve {_NAMES[second].lower()}", key)
+        self.pair.setAccessibleName(tr("Bilinen değerler"))
+        for key, name in _PAIRS.items():
+            self.pair.addItem(tr(name), key)
         controls.addWidget(self.pair_title)
         controls.addWidget(self.pair)
         self.fields = []
         for _ in range(3):
             caption = label("", "muted")
             edit = QLineEdit()
+            edit.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
             edit.setMaxLength(32)
             edit.setMinimumHeight(40)
             units = QComboBox()
+            units.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
             units.setFixedWidth(92)
             pair = row()
             pair.addWidget(edit, 1)
@@ -269,18 +275,20 @@ class ElectronicsPage(QWidget):
             units.currentIndexChanged.connect(self._refresh)
         controls.addStretch()
         actions = row()
-        actions.addWidget(button("Temizle", self._clear, "flat"))
+        actions.addWidget(button(tr("Temizle"), self._clear, "flat"))
         actions.addStretch()
-        actions.addWidget(button("Örnek değerler", self._configure, icon_name="reset"))
+        actions.addWidget(button(tr("Örnek değerler"), self._configure, icon_name="reset"))
         controls.addLayout(actions)
 
         results = column(right, gap=12, pad=20)
         self.formula = label("", "accent")
+        self.formula.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         results.addWidget(self.formula)
         self.diagram = _Schematic()
         results.addWidget(self.diagram, 1)
         self.caption = label("", "muted")
         self.result = label("", "number")
+        self.result.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         self.result.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         results.addWidget(self.caption)
         results.addWidget(self.result)
@@ -291,11 +299,11 @@ class ElectronicsPage(QWidget):
         self.error = label("", "error")
         self.error.setWordWrap(True)
         results.addWidget(self.error)
-        self.copy = button("Sonucu kopyala", self._copy, "primary", "copy")
+        self.copy = button(tr("Sonucu kopyala"), self._copy, "primary", "copy")
         results.addWidget(self.copy)
         self.feedback = QTimer(self)
         self.feedback.setSingleShot(True)
-        self.feedback.timeout.connect(lambda: self.copy.setText("Sonucu kopyala"))
+        self.feedback.timeout.connect(lambda: self.copy.setText(tr("Sonucu kopyala")))
         self.mode.currentIndexChanged.connect(self._configure)
         self.pair.currentIndexChanged.connect(self._configure)
         self._configure()
@@ -316,16 +324,16 @@ class ElectronicsPage(QWidget):
             if not active:
                 continue
             symbol = self.keys[index]
-            title = _NAMES[symbol]
+            title = tr(_NAMES[symbol])
             if mode == "divider" and symbol == "U":
-                title = "Giriş gerilimi"
+                title = tr("Giriş gerilimi")
             caption.setText(title)
             caption.setBuddy(edit)
             edit.setAccessibleName(title)
-            units.setAccessibleName(title + " birimi")
+            units.setAccessibleName(tr("{quantity} birimi", quantity=title))
             value, unit = _SAMPLES[symbol]
-            edit.setText(value)
-            edit.setPlaceholderText("İsteğe bağlı" if symbol == "R3" else "Değer girin")
+            edit.setText(local_number(value) if value is not None else "")
+            edit.setPlaceholderText(tr("İsteğe bağlı") if symbol == "R3" else tr("Değer girin"))
             units.clear()
             for prefix in _SCALES[symbol[0]]:
                 units.addItem(prefix + _BASE[symbol[0]], _PREFIXES[prefix])
@@ -340,37 +348,37 @@ class ElectronicsPage(QWidget):
 
     def _copy(self):
         QApplication.clipboard().setText(self.result.text())
-        self.copy.setText("Kopyalandı")
+        self.copy.setText(tr("Kopyalandı"))
         self.feedback.start(1400)
 
     def _inputs(self):
         values = {}
         for symbol, (caption, edit, units) in zip(self.keys, self.fields):
-            raw = edit.text().strip().replace(",", ".").replace("−", "-")
+            raw = normalize_digits(edit.text().strip()).replace(",", ".")
             if not raw:
                 if symbol == "R3":
                     continue
-                raise ValueError("Sonuç için gerekli değerleri girin.")
+                raise ValueError(tr("Sonuç için gerekli değerleri girin."))
             try:
                 number = float(raw)
                 if not math.isfinite(number) or "_" in raw:
                     raise ValueError
             except ValueError:
-                raise ValueError(f"{caption.text()} için geçerli bir sayı girin.") from None
+                raise ValueError(tr("{field} için geçerli bir sayı girin.", field=caption.text())) from None
             values[symbol] = number * units.currentData()
         return values
 
     def _refresh(self):
         if self._updating:
             return
-        self.copy.setText("Sonucu kopyala")
+        self.copy.setText(tr("Sonucu kopyala"))
         self.diagram.count = 3 if self.fields[2][1].text().strip() else 2
         self.diagram.update()
         mode = self.mode.currentData()
         try:
             results = calculate(mode, self._inputs())
         except ValueError as exc:
-            self.caption.setText("Sonuç")
+            self.caption.setText(tr("Sonuç"))
             self.result.setText("—")
             self.detail.hide()
             self.error.setText(str(exc))
@@ -378,14 +386,21 @@ class ElectronicsPage(QWidget):
             self.copy.setEnabled(False)
             return
         primary = next(iter(results))
-        self.caption.setText(_NAMES[primary])
+        self.caption.setText(tr(_NAMES[primary]))
         self.result.setText(_display(primary, results.pop(primary)))
-        lines = [f"{_NAMES[key]}   ·   {_display(key, number)}" for key, number in results.items()]
-        if mode in ("series", "parallel"):
-            kind = "seri" if mode == "series" else "paralel"
-            lines.append(f"{self.diagram.count} direnç {kind} bağlı")
+        lines = []
+        for key, number in results.items():
+            value = _display(key, number)
+            if language() == "ar":
+                # Isolate the number and its SI unit inside Arabic text.
+                value = f"\u2066{value}\u2069"
+            lines.append(f"{tr(_NAMES[key])}   ·   {value}")
+        if mode == "series":
+            lines.append(tr("{count} direnç seri bağlı", count=self.diagram.count))
+        if mode == "parallel":
+            lines.append(tr("{count} direnç paralel bağlı", count=self.diagram.count))
         if mode == "divider":
-            lines.append("Yüksüz çıkış, R₂ uçlarında ölçülür.")
+            lines.append(tr("Yüksüz çıkış, R₂ uçlarında ölçülür."))
         self.detail.setText("\n".join(lines))
         self.error.hide()
         self.detail.show()

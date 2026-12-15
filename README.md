@@ -1,36 +1,46 @@
 <p align="center">
-  <img width="68" src="./assets/luma.png" alt="">
+  <img width="68" src="./assets/luna.png" alt="">
 </p>
 
-<h1 align="center">Luma</h1>
-<p align="center">Bilimsel hesap makinesi ve günlük çalışma araçları</p>
-<p align="center">Python 3.11 · PySide6 · Türkçe arayüz · Çevrimdışı</p>
+<h1 align="center">Luna Calculator</h1>
+<p align="center">Scientific calculator and desktop tools for electronics and everyday work</p>
+<p align="center">Python 3.11 · PySide6 · 10 languages · Offline</p>
 
-Luma, bir devre hesabı yaparken birim çevirmek, ölçüm süresini takip etmek ve sonuçları not almak için sekiz aracı aynı pencerede toplar. Araçlar arasında geçiş yaptığınızda açık işlemler ve çalışan sayaçlar korunur.
+**English** · [Türkçe](README.tr.md)
 
-![Bilimsel hesap makinesi, tuş takımı ve işlem geçmişi](assets/calculator.png)
+Calculate the current in a circuit, convert units, time a measurement and record your results in one window. Switch tools without losing the expression you typed or stopping a timer.
 
-## Araçlar
+![Scientific calculator with a live result and recent calculations](assets/calculator.png)
 
-| Kısayol | Araç | İşlevler |
+## Languages
+
+Luna Calculator opens in **English** on first launch. Choose a language from the globe menu in the top bar. The change takes effect immediately and the app remembers your choice.
+
+English · [Türkçe](assets/turkish.png) · [العربية](assets/arabic.png) · 简体中文 · 日本語 · हिन्दी · Español · Français · Português · Русский
+
+Mandarin Chinese uses simplified characters. Portuguese uses Brazilian conventions. In Arabic, navigation moves to the right while expressions and the keypad keep their usual left-to-right order.
+
+## Tools
+
+| Shortcut | Tool | Features |
 | --- | --- | --- |
-| `Ctrl+1` | Bilimsel hesap makinesi | Derece ve radyan, trigonometrik işlevler, logaritma, üs, kök, faktöriyel, yüzde, bellek ve son 100 işlem |
-| `Ctrl+2` | Birim dönüştürücü | 31 kategoride 247 birim, çift yönlü giriş ve aynı anda birden çok sonuç |
-| `Ctrl+3` | Elektronik | Ohm yasası, güç, seri ve paralel dirençler, gerilim bölücü ve RC filtre için şemalı hesaplar |
-| `Ctrl+4` | Zamanlayıcı | Saat, dakika ve saniye girişi, hazır süreler, süre ekleme ve hatırlatma metni |
-| `Ctrl+5` | Kronometre | Saniyenin yüzde biri hassasiyetinde gösterim, tur süreleri ve tabloyu kopyalama |
-| `Ctrl+6` | Alarm | Tek seferlik veya seçili günlerde tekrarlayan alarmlar ve 5 dakika erteleme |
-| `Ctrl+7` | Dünya saati | 72 şehir, analog ve dijital saatler, yerel saat farkı ve yaz saati desteği |
-| `Ctrl+8` | Not defteri | Otomatik kayıt, arama, birden çok not, metin içe ve dışa aktarma |
+| `Ctrl+1` | Scientific calculator | Degrees and radians, trigonometry, logs, powers, roots, factorials, percentages, memory and 100 recent calculations |
+| `Ctrl+2` | Unit converter | 247 units in 31 categories, editable results and simultaneous conversions |
+| `Ctrl+3` | Electronics | Diagrams and calculations for Ohm’s law, power, series and parallel resistors, voltage dividers and RC filters |
+| `Ctrl+4` | Timer | Presets, custom durations, an extra-minute button and a reminder message |
+| `Ctrl+5` | Stopwatch | Hundredths of a second, lap splits and a copyable lap table |
+| `Ctrl+6` | Alarms | One-time alarms, weekly schedules and five-minute snooze |
+| `Ctrl+7` | World clock | 72 cities, analog and digital clocks, local time differences and daylight saving time |
+| `Ctrl+8` | Notebook | Multiple notes, autosave, search and plain text import and export |
 
 <p align="center">
-  <img width="49%" src="assets/electronics.png" alt="Ohm yasası ve güç hesabı">
-  <img width="49%" src="assets/world.png" alt="Dört şehrin yerel saatleri">
+  <img width="49%" src="assets/electronics.png" alt="Ohm’s law and power calculations">
+  <img width="49%" src="assets/world.png" alt="Local times in four cities">
 </p>
 
-## Windows'ta çalıştırma
+## Run on Windows
 
-Python 3.11 ile test edildi. Kaynak kodu indirdikten sonra proje klasöründe PowerShell açın ve şu komutları çalıştırın.
+Open PowerShell in the project folder with Python 3.11 installed.
 
 ```powershell
 py -3.11 -m venv .venv
@@ -38,34 +48,36 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-### Tek dosyalık Windows uygulaması
+### Build a standalone executable
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
 .\.venv\Scripts\python.exe build.py
 ```
 
-Derleme tamamlanınca `dist\Luma.exe` dosyasını çift tıklayın. Bu dosya Python kurulu olmayan bir bilgisayarda da çalıştırılabilir.
+Open `dist\Luna Calculator.exe` to run the packaged app. It includes the Python runtime.
 
-## Kullanım ipuçları
+## Try it
 
-- Matematiksel ifadeleri klavyeden girin. Ondalık ayırıcı olarak virgül veya nokta kullanabilirsiniz. `Enter` işlemi kaydeder, `Esc` girişi temizler. Bir geçmiş kaydına tıklayarak ifadeyi tekrar düzenleyin.
-- `DEG` modunda `sin(30) + cos(60)` sonucu 1 olur. `RAD` modunda `sin(pi/2)` aynı sonucu verir. `2nd` düğmesi ters trigonometrik işlevleri ve ikinci tuş takımını açar.
-- `200 + 10%` sonucu 220, `200 × 10%` sonucu 20 olur. Kalanı bulmak için `17 mod 5` yazın. `Ans` son sonucu, `M` bellek değerini kullanır.
-- Elektronik ekranında iki büyüklük ve birimlerini seçin. Örneğin 12 V gerilim ve 1 kΩ direnç için akım 12 mA, güç 144 mW olur. Hesaplar ideal elemanları esas alır.
-- Not defterinde `Ctrl+N` yeni not oluşturur, `Ctrl+F` aramayı açar ve `Ctrl+S` değişiklikleri kaydeder.
+- Type a calculation and press `Enter` to save it. Press `Esc` to clear the input. Click a history entry to edit it again.
+- In `DEG` mode, try `sin(30) + cos(60)`. In `RAD` mode, try `sin(pi/2)`. Both return 1. Select `2nd` to access inverse functions.
+- `200 + 10%` gives 220 and `200 × 10%` gives 20. Use `Ans` for the last result and `M` for the memory value.
+- In Electronics, select voltage and resistance. With 12 V across a 1 kΩ resistor, the current is 12 mA and the power is 144 mW. These calculations assume ideal components.
+- In Notebook, use `Ctrl+N` for a new note, `Ctrl+F` to search and `Ctrl+S` to save.
 
-**Alarmlar ve zamanlayıcı için uygulamayı açık tutun.** Pencereyi küçültebilirsiniz. Uygulama bilgisayarı uykudan uyandırmaz. Üstteki hoparlör düğmesi bildirim sesini açıp kapatır. Sesin duyulması işletim sisteminin ses ayarlarına da bağlıdır.
+**Keep the app open for alarms and timers.** You can minimize the window. The app cannot wake a sleeping computer. The speaker button controls alerts within the app, subject to your system sound settings.
 
-## Yerel kayıtlar
+## Local data
 
-Windows'ta notlar `%LOCALAPPDATA%\Luma\notes.json` dosyasında tutulur. İşlem geçmişi, bellek, alarm ayarları ve şehirler aynı klasördeki `preferences.json` dosyasına kaydedilir. Dosyalar düz metindir. Luma bu verileri bir sunucuya göndermez.
+On Windows, the app stores notes in `%LOCALAPPDATA%\Luna Calculator\notes.json`. Language, history, memory, alarms and cities are stored in `preferences.json` in the same folder. Both files are plain text and stay on your computer.
 
-## Testler
+Upgrading from Luma? Luna Calculator copies the previous app’s notes and preferences on first launch and leaves the originals in place.
+
+## Tests
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\python.exe main.py --self-test
 ```
 
-İlk komut matematik, birim dönüşümü, devre hesapları, zaman araçları ve arayüz testlerini çalıştırır. İkinci komut sekiz sayfayı geçici bir veri klasöründe açar ve bir örnek işlemi doğrular.
+The test suite covers calculations, conversions, electronics, clocks, language changes and data migration. The self-test opens all eight pages in each language and checks a sample calculation in a temporary data folder. The executable accepts the same `--self-test` flag.

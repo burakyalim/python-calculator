@@ -2,24 +2,24 @@
 from datetime import datetime, timedelta
 from math import ceil
 
-from PySide6.QtCore import Qt, QTime, QRectF, QTimer
+from PySide6.QtCore import QDate, QLocale, Qt, QTime, QRectF, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (
     QApplication, QLineEdit, QListWidget, QListWidgetItem, QAbstractSpinBox,
     QTimeEdit, QWidget, QSizePolicy, QSpinBox, QDialog,
 )
 from .clocks import Countdown, Stopwatch, Alarms
+from .i18n import LOCALES, decimal_mark, language, tr
 from .ui import button, label, column, row, panel, MINT, icon
 
 CENTER = Qt.AlignmentFlag.AlignCenter
-DAYS = ("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
 
 
 def duration(total, fraction=False):
     seconds = int(total) if fraction else ceil(total)
     hours, rest = divmod(seconds, 3600)
     minutes, sec = divmod(rest, 60)
-    suffix = f".{int(total * 100) % 100:02}" if fraction else ""
+    suffix = f"{decimal_mark()}{int(total * 100) % 100:02}" if fraction else ""
     return f"{hours:02}:{minutes:02}:{sec:02}{suffix}"
 
 
@@ -30,8 +30,9 @@ class Ring(QWidget):
         self.setMinimumSize(270, 260)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         layout = column(self, 8)
-        self.caption = label("HAZIR", "muted")
+        self.caption = label(tr("HAZIR"), "muted")
         self.value = label("00:00:00", "title")
+        self.value.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         self.extra = label("", "accent")
         layout.addStretch()
         for widget in (self.caption, self.value, self.extra):
@@ -74,8 +75,8 @@ def clock_layout(widget):
     left.addWidget(widget.dial, 1)
     controls = row(gap=9)
     left.addLayout(controls)
-    widget.run = button("Başlat", widget.toggle, "primary", "play")
-    widget.reset_btn = button("Sıfırla", widget.reset, "normal", "reset")
+    widget.run = button(tr("Başlat"), widget.toggle, "primary", "play")
+    widget.reset_btn = button(tr("Sıfırla"), widget.reset, "normal", "reset")
     for b in (widget.reset_btn, widget.run):
         b.setMinimumHeight(44)
         controls.addWidget(b, 1)
@@ -83,9 +84,9 @@ def clock_layout(widget):
 
 
 def play_state(widget, running, paused):
-    widget.run.setText("Duraklat" if running else ("Sürdür" if paused else "Başlat"))
+    widget.run.setText(tr("Duraklat") if running else (tr("Sürdür") if paused else tr("Başlat")))
     widget.run.setIcon(icon("pause" if running else "play", "#10352c"))
-    widget.dial.caption.setText("ÇALIŞIYOR" if running else ("DURAKLATILDI" if paused else "HAZIR"))
+    widget.dial.caption.setText(tr("ÇALIŞIYOR") if running else (tr("DURAKLATILDI") if paused else tr("HAZIR")))
 
 
 class ClockInput(QSpinBox):
@@ -98,13 +99,15 @@ class TimerPage(QWidget):
         super().__init__()
         self.clock = Countdown(300)
         side = clock_layout(self)
-        side.addWidget(label("Süreyi ayarla", "heading"))
+        side.addWidget(label(tr("Süreyi ayarla"), "heading"))
         inputs = row()
         self.fields = []
         for name, limit in (("Saat", 99), ("Dakika", 59), ("Saniye", 59)):
             stack = column(gap=6)
-            stack.addWidget(label(name, "muted"))
+            stack.addWidget(label(tr(name), "muted"))
             field = ClockInput()
+            field.setAccessibleName(tr(name))
+            field.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
             field.setRange(0, limit)
             field.setAlignment(CENTER)
             field.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
@@ -117,22 +120,22 @@ class TimerPage(QWidget):
             inputs.addLayout(stack, 1)
         side.addLayout(inputs)
         side.addSpacing(6)
-        side.addWidget(label("Hazır süreler", "muted"))
+        side.addWidget(label(tr("Hazır süreler"), "muted"))
         self.presets = []
         for choices in ((1, 5, 10), (15, 25, 45)):
             line = row(gap=7)
             for minutes in choices:
-                key = button(f"{minutes} dk", lambda _=False, m=minutes: self.set_time(m * 60))
+                key = button(tr("{minutes} dk", minutes=minutes), lambda _=False, m=minutes: self.set_time(m * 60))
                 key.setStyleSheet("padding:5px;")
                 self.presets.append(key)
                 line.addWidget(key, 1)
             side.addLayout(line)
-        self.extend = button("1 dakika ekle", self.add_minute, "normal", "plus")
+        self.extend = button(tr("1 dakika ekle"), self.add_minute, "normal", "plus")
         side.addWidget(self.extend)
         side.addStretch()
-        side.addWidget(label("Hatırlatma", "muted"))
+        side.addWidget(label(tr("Hatırlatma"), "muted"))
         self.name = QLineEdit()
-        self.name.setPlaceholderText("Örn. Çay hazır")
+        self.name.setPlaceholderText(tr("Örn. Çay hazır"))
         self.name.setMaxLength(80)
         side.addWidget(self.name)
         self.set_time(300)
@@ -180,15 +183,15 @@ class TimerPage(QWidget):
         self.run.setEnabled(self.clock.duration > 0)
         play_state(self, self.clock.running, 0 < self.clock.remaining < self.clock.duration)
         if self.clock.duration and not self.clock.remaining:
-            self.dial.caption.setText("TAMAMLANDI")
+            self.dial.caption.setText(tr("TAMAMLANDI"))
         self.tick()
 
     def tick(self):
         remaining = self.clock.remaining
         self.dial.value.setText(duration(remaining))
         self.dial.ratio = remaining / (self.clock.duration or 1)
-        self.dial.extra.setText("Bitiş  " + (datetime.now() + timedelta(seconds=remaining)).strftime("%H:%M:%S")
-                                if self.clock.running else "")
+        end_time = (datetime.now() + timedelta(seconds=remaining)).strftime("%H:%M:%S")
+        self.dial.extra.setText(tr("Bitiş  {time}", time=end_time) if self.clock.running else "")
         self.dial.update()
 
 
@@ -198,18 +201,19 @@ class StopwatchPage(QWidget):
         self.clock = Stopwatch()
         side = clock_layout(self)
         bar = row()
-        bar.addWidget(label("Turlar", "heading"))
+        bar.addWidget(label(tr("Turlar"), "heading"))
         bar.addStretch()
-        self.take = button("Tur", self.lap, "normal", "flag")
+        self.take = button(tr("Tur"), self.lap, "normal", "flag")
         bar.addWidget(self.take)
         side.addLayout(bar)
-        self.empty = label("Kronometreyi başlatıp Tur’a basın.", "muted")
+        self.empty = label(tr("Kronometreyi başlatıp Tur’a basın."), "muted")
         self.empty.setWordWrap(True)
         side.addWidget(self.empty)
         self.records = QListWidget()
+        self.records.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         self.records.setStyleSheet("font:14px 'Consolas';")
         side.addWidget(self.records, 1)
-        self.copy = button("Turları kopyala", self.copy_laps, "normal", "copy")
+        self.copy = button(tr("Turları kopyala"), self.copy_laps, "normal", "copy")
         side.addWidget(self.copy)
         self.ticker = QTimer(self, interval=32)
         self.ticker.timeout.connect(self.tick)
@@ -223,18 +227,28 @@ class StopwatchPage(QWidget):
         self.refresh()
 
     def lap(self):
-        value = self.clock.lap()
-        if value is None:
-            return
-        count = len(self.clock.laps)
-        previous = self.clock.laps[-2] if count > 1 else 0
-        self.records.insertItem(0, f"{count:02}   +{duration(value - previous, True)}")
-        self.records.item(0).setToolTip("Toplam  " + duration(value, True))
+        if self.clock.lap() is not None:
+            self.records.insertItem(0, self._lap_item(len(self.clock.laps)))
+            self.records.scrollToTop()
+            self.refresh()
+
+    def _lap_item(self, count):
+        value = self.clock.laps[count - 1]
+        previous = self.clock.laps[count - 2] if count > 1 else 0
+        item = QListWidgetItem(f"{count:02}   +{duration(value - previous, True)}")
+        item.setToolTip(tr("Toplam  {time}", time=duration(value, True)))
+        return item
+
+    def rebuild_laps(self):
+        """Restore the lap list with translated tooltips after a language change."""
+        self.records.clear()
+        for count in range(len(self.clock.laps), 0, -1):
+            self.records.addItem(self._lap_item(count))
         self.records.scrollToTop()
         self.refresh()
 
     def copy_laps(self):
-        records = ["Tur\tTur süresi\tToplam süre"]
+        records = ["\t".join((tr("Tur"), tr("Tur süresi"), tr("Toplam süre")))]
         last = 0.0
         for i, elapsed in enumerate(self.clock.laps, 1):
             records.append(f"{i}\t{duration(elapsed-last, True)}\t{duration(elapsed, True)}")
@@ -258,7 +272,7 @@ class StopwatchPage(QWidget):
         elapsed = self.clock.elapsed
         self.dial.ratio = (elapsed % 60) / 60
         self.dial.value.setText(duration(elapsed, True))
-        self.dial.extra.setText(f"{len(self.clock.laps)} tur" if self.clock.laps else "")
+        self.dial.extra.setText(tr("Turlar  {count}", count=len(self.clock.laps)) if self.clock.laps else "")
         self.dial.update()
 
     def showEvent(self, event):
@@ -280,23 +294,29 @@ class AlarmPage(QWidget):
         root.addWidget(form, 5)
         root.addWidget(records, 6)
         left = column(form, 12, 18)
-        left.addWidget(label("Yeni alarm", "title"))
+        left.addWidget(label(tr("Yeni alarm"), "title"))
         self.time = QTimeEdit(QTime.currentTime().addSecs(300))
+        self.time.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         self.time.setDisplayFormat("HH:mm")
         self.time.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
-        self.time.setToolTip("Saat ve dakikayı yazın veya ok tuşlarıyla değiştirin")
+        self.time.setToolTip(tr("Saat ve dakikayı yazın veya ok tuşlarıyla değiştirin"))
         self.time.setAlignment(CENTER)
         self.time.setStyleSheet("font:600 37px 'Consolas'; padding:12px;")
         left.addWidget(self.time)
         self.name = QLineEdit()
-        self.name.setPlaceholderText("Alarm adı")
+        self.name.setPlaceholderText(tr("Alarm adı"))
         self.name.setMaxLength(60)
         left.addWidget(self.name)
-        left.addWidget(label("Tekrar", "muted"))
+        left.addWidget(label(tr("Tekrar"), "muted"))
         self.buttons = []
         days = row(gap=3)
-        for day in DAYS:
-            b = button(day)
+        # QLocale counts from Monday=1. Alarm.weekdays starts at Monday=0.
+        self.calendar = QLocale(LOCALES[language()])
+        width = QLocale.FormatType.NarrowFormat if language() == "ar" else QLocale.FormatType.ShortFormat
+        for day in range(1, 8):
+            b = button(self.calendar.dayName(day, width).rstrip("."))
+            b.setToolTip(self.calendar.dayName(day))
+            b.setAccessibleName(b.toolTip())
             b.setCheckable(True)
             b.setStyleSheet("padding:3px 1px; font-size:12px;")
             days.addWidget(b, 1)
@@ -304,19 +324,19 @@ class AlarmPage(QWidget):
         left.addLayout(days)
         options = row(gap=6)
         for title, count in (("Bir kez", 0), ("Hafta içi", 5), ("Her gün", 7)):
-            b = button(title, lambda _=False, n=count: self.select_days(n), "flat")
+            b = button(tr(title), lambda _=False, n=count: self.select_days(n), "flat")
             b.setStyleSheet("font-size:13px; padding:3px 4px;")
             options.addWidget(b)
         left.addLayout(options)
         left.addStretch()
-        note = label("Alarm için Luma açık kalmalı. Pencereyi küçültebilirsiniz.", "muted")
+        note = label(tr("Alarmların çalması için Luna Calculator açık kalmalı. Pencereyi küçültebilirsiniz."), "muted")
         note.setWordWrap(True)
         left.addWidget(note)
-        self.create = button("Alarm ekle", self.add, "primary", "plus")
+        self.create = button(tr("Alarm ekle"), self.add, "primary", "plus")
         self.create.setMinimumHeight(43)
         left.addWidget(self.create)
         right = column(records, 12, 18)
-        right.addWidget(label("Alarmlarım", "title"))
+        right.addWidget(label(tr("Alarmlarım"), "title"))
         self.info = label("", "muted")
         self.info.setWordWrap(True)
         right.addWidget(self.info)
@@ -326,8 +346,8 @@ class AlarmPage(QWidget):
         self.listing.itemDoubleClicked.connect(lambda _: self.toggle())
         right.addWidget(self.listing, 1)
         actions = row()
-        self.change = button("Kapat", self.toggle)
-        self.remove = button("Sil", self.delete, "normal", "trash")
+        self.change = button(tr("Devre dışı bırak"), self.toggle)
+        self.remove = button(tr("Sil"), self.delete, "normal", "trash")
         actions.addWidget(self.change, 1)
         actions.addWidget(self.remove)
         right.addLayout(actions)
@@ -341,7 +361,7 @@ class AlarmPage(QWidget):
         current = self.selected()
         self.change.setEnabled(current is not None)
         self.remove.setEnabled(current is not None)
-        self.change.setText("Kapat" if current and current.enabled else "Etkinleştir")
+        self.change.setText(tr("Devre dışı bırak") if current and current.enabled else tr("Etkinleştir"))
 
     def select_days(self, count):
         for i, b in enumerate(self.buttons):
@@ -372,18 +392,24 @@ class AlarmPage(QWidget):
     def rebuild(self, focus=None):
         self.listing.clear()
         active = [a.next_at for a in self.book.alarms if a.enabled]
-        self.info.setText("Sıradaki alarm   " + min(active).strftime("%d.%m   %H:%M") if active
-                          else "Etkin alarm yok.")
+        if active:
+            when = min(active)
+            date = self.calendar.toString(QDate(when.year, when.month, when.day), tr("d MMM"))
+            self.info.setText(tr("Sıradaki alarm   {date}   {time}", date=date, time=when.strftime("%H:%M")))
+        else:
+            self.info.setText(tr("Etkin alarm yok."))
         index = 0
         for i, alarm in enumerate(self.book.alarms):
             time = f"{alarm.hour:02}:{alarm.minute:02}"
-            status = "Açık" if alarm.enabled else "Kapalı"
+            status = tr("Açık") if alarm.enabled else tr("Kapalı")
             if alarm.snoozed:
-                status = "Ertelendi  " + alarm.next_at.strftime("%H:%M")
-            days = " · ".join(DAYS[d] for d in alarm.weekdays) or "Bir kez"
+                status = tr("Ertelendi  {time}", time=alarm.next_at.strftime("%H:%M"))
+            days = " · ".join(self.buttons[d].text() for d in alarm.weekdays) or tr("Bir kez")
             if len(alarm.weekdays) == 7:
-                days = "Her gün"
-            item = QListWidgetItem(f"{time}   {alarm.label or 'Alarm'}\n{days}    •    {status}")
+                days = tr("Her gün")
+            elif alarm.weekdays == tuple(range(5)):
+                days = tr("Hafta içi")
+            item = QListWidgetItem(f"{time}   {alarm.label or tr('Alarm')}\n{days}    •    {status}")
             item.setData(Qt.ItemDataRole.UserRole, alarm)
             item.setToolTip(item.text())
             self.listing.addItem(item)
@@ -398,7 +424,7 @@ class Alert(QDialog):
     """Non-blocking so other deadlines can fire during a notification."""
     def __init__(self, parent, title, message, snooze=None):
         super().__init__(parent)
-        self.setWindowTitle("Luma  ·  " + title)
+        self.setWindowTitle("Luna Calculator  ·  " + title)
         self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint)
         self.setMinimumWidth(350)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
@@ -412,6 +438,6 @@ class Alert(QDialog):
             def defer():
                 snooze()
                 self.accept()
-            controls.addWidget(button("5 dk ertele", defer))
-        controls.addWidget(button("Kapat", self.accept, "primary"))
+            controls.addWidget(button(tr("5 dk ertele"), defer))
+        controls.addWidget(button(tr("Kapat"), self.accept, "primary"))
         content.addLayout(controls)

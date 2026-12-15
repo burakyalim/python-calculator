@@ -1,4 +1,4 @@
-"""Shared visual language for Luma. Icons use a 24 px stroke grid."""
+"""Shared visual language for Luna Calculator. Icons use a 24 px stroke grid."""
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QSize
@@ -38,10 +38,9 @@ PATHS = {
     "edit": "M16 4l4 4M3 21l5-1L21 7q1-1 0-2l-2-2q-1-1-2 0L4 16z",
 }
 LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-<rect x="1" y="1" width="46" height="46" rx="14" fill="#26483f"/>
-<path d="M10 31L20 11h7L17 31z" fill="#88ebce"/>
-<path d="M19 36l10-20 8 16H26l-2 4z" fill="#a8f4db"/>
-<circle cx="34" cy="12" r="3.4" fill="#f2ba8a"/></svg>"""
+<rect x="1" y="1" width="46" height="46" rx="14" fill="#22453f"/>
+<path d="M26 8a16.3 16.3 0 1 0 13 22A14.3 14.3 0 0 1 26 8Z" fill="#94efcf"/>
+<path d="M33 8q.7 7 7 8-6.3 1-7 8-1-7-7-8 6-1 7-8" fill="#ffd49e"/></svg>"""
 
 
 def icon(name, color=MUTED, size=20):
@@ -112,7 +111,7 @@ QLabel#title {font-size:20px; font-weight:600;}
 QLabel#pageTitle {font-size:25px; font-weight:650;}
 QLabel#muted {font-size:13px; color:#a5aebf;}
 QLabel#small {font-size:12px; color:#9ea7ba;}
-QLabel#section {color:#929db0; font-weight:600; font-size:11px; letter-spacing:1.4px; padding-left:12px;}
+QLabel#section {color:#929db0; font-weight:600; font-size:11px; letter-spacing:1px; padding-left:12px;}
 QLabel#accent {font-size:15px; color:#88ebce; font-weight:600;}
 QLabel#number {font-size:32px; font-weight:600;}
 QLabel#error {color:#ffa5a6;}
@@ -125,7 +124,7 @@ QPushButton#primary:hover {background:#a7f6de;}
 QPushButton#primary:pressed {background:#6ecbad;}
 QPushButton#flat, QPushButton#nav {background:transparent; color:#b6becc;}
 QPushButton#flat {padding:5px 8px;}
-QPushButton#nav {padding:10px 12px; text-align:left; border-radius:10px; font-size:14px;}
+QPushButton#nav {padding:10px 8px; text-align:left; border-radius:10px; font-size:14px;}
 QPushButton#flat:hover, QPushButton#nav:hover {background:#292d35; color:#f8fafa;}
 QPushButton:checked, QPushButton#nav:checked, QPushButton#flat:checked {background:#25403b; color:#94f1d4; font-weight:600;}
 QPushButton:focus {border:1px solid #6f938c;}
