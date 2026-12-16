@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Luna Calculator</h1>
-<p align="center">v1.2.0 · Scientific calculator and electronics tools · 10 languages · Offline</p>
+<p align="center">v1.3.0 · Scientific calculator and electronics tools · 10 languages · Offline</p>
 
 <p align="center">
   <a href="https://github.com/burakyalim/python-calculator/releases/latest/download/Luna.Calculator.exe"><img src="assets/download-windows.svg" width="300" height="52" alt="Download Luna Calculator for Windows x64 (.exe)"></a>
@@ -21,9 +21,21 @@ Use the scientific calculator to check a formula, convert a measurement or work 
 
 ![Scientific calculator with a live result and recent calculations](assets/calculator.png)
 
-## New in v1.2.0 · Resistor color code
+## New in v1.3.0 · Find the bands from a resistance value
 
-Open **Resistor bands** with `Ctrl+9`. Choose 3, 4, 5 or 6 bands, then select colors from left to right. Click a band in the drawing to open its color menu. The resistor, formula and results update together.
+Open **Resistor bands** with `Ctrl+9` and select **Value to colors**. Enter the resistance, choose the unit and tolerance, then read the numbered bands from left to right. You can also paste a value with its unit, such as `47.5 kΩ`.
+
+![Luna Calculator showing the five color bands for 47.5 kΩ with a tolerance of ±1%](assets/reverse.png)
+
+**Try 47.5 kΩ at ±1%.** Auto selects five bands. The colors are **yellow → violet → green → red → brown**. The first three digits give 475, red multiplies by 100 and brown sets the tolerance. The calculated range is **47.025–47.975 kΩ**.
+
+- **Auto** uses the shortest exact code. If you select four bands for this example, Luna offers to switch to five. It never rounds your input to a different resistance.
+- Choose 3, 4, 5 or 6 bands to match a physical component. Three bands fix the tolerance at ±20%. For six bands, select the temperature coefficient as well.
+- **Copy colors** copies the names in band order. Select **Colors to value** to edit the generated bands, or click a band in the drawing.
+
+### Read an existing resistor
+
+Select **Colors to value**, choose the band count and enter the colors from left to right. Click a band in the drawing to open its color menu. The resistor, formula and results update together.
 
 ![Four-band resistor with yellow, violet, red and gold bands and a live tolerance range](assets/resistor.png)
 
@@ -53,7 +65,7 @@ Mandarin Chinese uses simplified characters. Portuguese uses Brazilian conventio
 | `Ctrl+6` | Alarms | One-time alarms, weekly schedules and five-minute snooze |
 | `Ctrl+7` | World clock | 72 cities, analog and digital clocks, local time differences and daylight saving time |
 | `Ctrl+8` | Notebook | Multiple notes, autosave, search and plain text import and export |
-| `Ctrl+9` | Resistor bands | Interactive 3–6 band diagram, resistance, tolerance limits and temperature coefficient |
+| `Ctrl+9` | Resistor bands | Convert values to colors and colors to values, with a live diagram, tolerance limits and temperature coefficient |
 
 <p align="center">
   <img width="49%" src="assets/electronics.png" alt="Ohm’s law and power calculations">
@@ -91,7 +103,7 @@ Open `dist\Luna Calculator.exe` to run the packaged app. It includes the Python 
 
 ## Local data
 
-On Windows, the app stores notes in `%LOCALAPPDATA%\Luna Calculator\notes.json`. Language, history, memory, resistor colors, alarms and cities are stored in `preferences.json` in the same folder. Both files are plain text and stay on your computer.
+On Windows, the app stores notes in `%LOCALAPPDATA%\Luna Calculator\notes.json`. Language, history, memory, resistor colors and values, alarms and cities are stored in `preferences.json` in the same folder. Both files are plain text and stay on your computer.
 
 Upgrading from Luma? Luna Calculator copies the previous app’s notes and preferences on first launch and leaves the originals in place.
 
@@ -102,4 +114,4 @@ Upgrading from Luma? Luna Calculator copies the previous app’s notes and prefe
 .\.venv\Scripts\python.exe main.py --self-test
 ```
 
-The test suite covers calculations, conversions, electronics, clocks, language changes and data migration. The self-test opens all nine pages in each language and checks resistor codes and a sample calculation in a temporary data folder. The executable accepts the same `--self-test` flag.
+The test suite covers calculations, conversions, electronics, clocks, language changes and data migration. The self-test opens all nine pages in each language and checks both resistor conversion directions and a sample calculation in a temporary data folder. The executable accepts the same `--self-test` flag.

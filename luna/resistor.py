@@ -2,7 +2,7 @@
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 
 DIGITS = {
@@ -34,6 +34,11 @@ _ROLES = {
     5: ("digit", "digit", "digit", "multiplier", "tolerance"),
     6: ("digit", "digit", "digit", "multiplier", "tolerance", "tempco"),
 }
+
+_DIGIT_COLORS = {digit: color for color, digit in DIGITS.items()}
+_EXPONENT_COLORS = {factor.adjusted(): color for color, factor in MULTIPLIERS.items()}
+_TOLERANCE_COLORS = {percent: color for color, percent in TOLERANCES.items()}
+_TEMPCO_COLORS = {ppm: color for color, ppm in TEMPCO.items()}
 
 
 @dataclass(frozen=True)
@@ -84,3 +89,57 @@ def decode(colors: Iterable[str]) -> Resistance:
     delta = ohms * tolerance / 100
     tempco = TEMPCO[bands[5]] if count == 6 else None
     return Resistance(ohms, tolerance, ohms - delta, ohms + delta, tempco)
+
+
+def _positive_decimal(value) -> Decimal:
+    if isinstance(value, bool) or not isinstance(value, (Decimal, int, float, str)):
+        raise ValueError("Expected a number.")
+    if isinstance(value, str) and "_" in value:
+        raise ValueError("Invalid decimal number.")
+    try:
+        number = Decimal(str(value) if isinstance(value, float) else value)
+    except InvalidOperation:
+        raise ValueError("Invalid decimal number.") from None
+    if not number.is_finite() or number <= 0:
+        raise ValueError("Expected a finite positive number.")
+    return number
+
+
+def encode(ohms, tolerance, count: int | None = None, tempco=None) -> tuple[str, ...]:
+    """Encode an exact resistance, percent tolerance and optional TCR in ppm/K.
+
+    Without a requested band count, choose the shortest exact representation.
+    A 20% tolerance requires three bands. Only six-band codes have a TCR.
+    """
+    value = _positive_decimal(ohms)
+    percent = _positive_decimal(tolerance)
+    if percent != 20 and percent not in _TOLERANCE_COLORS:
+        raise ValueError("Unsupported tolerance.")
+    if tempco is not None:
+        tempco = _positive_decimal(tempco)
+        if tempco not in _TEMPCO_COLORS:
+            raise ValueError("Unsupported temperature coefficient.")
+
+    # Read the coefficient directly. Division and normalize() can round an
+    # over-precise input to a valid code under the active decimal context.
+    digits = value.as_tuple().digits
+    candidates = (3, 4, 5, 6) if count is None else (count,)
+    for size in candidates:
+        layout = roles(size)
+        if ("tolerance" in layout) != (percent != 20):
+            continue
+        if ("tempco" in layout) != (tempco is not None):
+            continue
+        width = layout.index("multiplier")
+        exponent = value.adjusted() + 1 - width
+        if exponent not in _EXPONENT_COLORS or any(digits[width:]):
+            continue
+        significant = digits[:width] + (0,) * max(0, width - len(digits))
+        bands = [_DIGIT_COLORS[digit] for digit in significant]
+        bands.append(_EXPONENT_COLORS[exponent])
+        if "tolerance" in layout:
+            bands.append(_TOLERANCE_COLORS[percent])
+        if "tempco" in layout:
+            bands.append(_TEMPCO_COLORS[tempco])
+        return tuple(bands)
+    raise ValueError("No exact band code for the requested values.")

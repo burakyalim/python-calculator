@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Luna Calculator</h1>
-<p align="center">v1.2.0 · Bilimsel hesap makinesi ve elektronik araçları · 10 dil · Çevrimdışı</p>
+<p align="center">v1.3.0 · Bilimsel hesap makinesi ve elektronik araçları · 10 dil · Çevrimdışı</p>
 
 <p align="center">
   <a href="https://github.com/burakyalim/python-calculator/releases/latest/download/Luna.Calculator.exe"><img src="assets/indir-windows.svg" width="300" height="52" alt="Luna Calculator’ı Windows x64 için indir (.exe)"></a>
@@ -21,9 +21,21 @@ Elektronik bölümünde devrenizin değerlerini girin ve sonuçları şemayla bi
 
 ![Bilimsel hesap makinesi, tuş takımı ve işlem geçmişi](assets/turkish.png)
 
-## v1.2.0 ile gelen yenilik · Direnç renk kodu hesaplayıcısı
+## v1.3.0 ile gelen yenilik · Direnç değerinden renk koduna
 
-**Direnç renkleri** aracını `Ctrl+9` ile açın. Bant sayısını seçin (3, 4, 5 veya 6) ve renkleri soldan sağa girin. Çizimdeki bir banda tıklayarak o bandın renk menüsünü açabilirsiniz. Her seçimde direnç çizimi, formül ve sonuçlar birlikte güncellenir.
+`Ctrl+9` ile **Direnç renkleri** aracını açıp **Değerden renge** sekmesini seçin. Direnç değerini girin, birimi ve toleransı seçin. Numaralandırılmış bantları çizimde soldan sağa okuyabilirsiniz. Dilerseniz `47,5 kΩ` gibi bir değeri birimiyle birlikte yapıştırın.
+
+![47,5 kΩ ve ±%1 tolerans için beş renk bandını gösteren Luna Calculator ekranı](assets/reverse-tr.png)
+
+**47,5 kΩ ve ±%1 toleransı deneyin.** Otomatik mod beş bant seçer. Renk sırası **sarı → mor → yeşil → kırmızı → kahverengi** olur. İlk üç bant 475 sayısını verir. Kırmızı bant 100 ile çarpmayı, kahverengi bant ±%1 toleransı gösterir. Hesaplanan aralık **47,025–47,975 kΩ** olur.
+
+- **Otomatik** mod, değeri tam olarak gösterebilen en az sayıda bandı kullanır. Bu örnekte dört bant seçerseniz Luna beş banda geçmeyi önerir. Girdiğiniz değeri yuvarlamaz.
+- Bant sayısını 3, 4, 5 veya 6 olarak elle seçebilirsiniz. Üç bantta tolerans ±%20 olarak sabitlenir. Altı bantta sıcaklık katsayısını da seçin.
+- **Renkleri kopyala** düğmesi, renk adlarını bant sırasına göre kopyalar. Oluşturulan bantları düzenlemek için **Renkten değere** sekmesine geçin veya çizimdeki bir banda tıklayın.
+
+### Direnç üzerindeki renkleri okuma
+
+**Renkten değere** sekmesinde bant sayısını seçin ve renkleri soldan sağa girin. Çizimdeki bir banda tıklayarak o bandın renk menüsünü açabilirsiniz. Her seçimde direnç çizimi, formül ve sonuçlar birlikte güncellenir.
 
 ![Sarı, mor, kırmızı ve altın bantlı direnç ile tolerans aralığı](assets/resistor-tr.png)
 
@@ -51,7 +63,7 @@ Elektronik bölümünde devrenizin değerlerini girin ve sonuçları şemayla bi
 | `Ctrl+6` | Alarm | Tek seferlik veya seçili günlerde tekrarlayan alarmlar ve 5 dakika erteleme |
 | `Ctrl+7` | Dünya saati | 72 şehir, analog ve dijital saatler, yerel saat farkı ve yaz saati desteği |
 | `Ctrl+8` | Not defteri | Otomatik kayıt, arama, birden çok not, metin içe ve dışa aktarma |
-| `Ctrl+9` | Direnç renkleri | 3–6 bantlı etkileşimli çizim, direnç değeri, tolerans aralığı ve sıcaklık katsayısı |
+| `Ctrl+9` | Direnç renkleri | Değerden renge ve renkten değere dönüşüm, etkileşimli çizim, tolerans aralığı ve sıcaklık katsayısı |
 
 <p align="center">
   <img width="49%" src="assets/electronics.png" alt="Ohm yasası ve güç hesabı">
@@ -89,7 +101,7 @@ Derleme tamamlanınca `dist\Luna Calculator.exe` dosyasını çift tıklayın. B
 
 ## Yerel kayıtlar
 
-Windows'ta notlar `%LOCALAPPDATA%\Luna Calculator\notes.json` dosyasında tutulur. Dil tercihi, işlem geçmişi, bellek, direnç renkleri, alarm ayarları ve şehirler aynı klasördeki `preferences.json` dosyasına kaydedilir. Dosyalar düz metindir. Luna Calculator bu verileri bir sunucuya göndermez.
+Windows'ta notlar `%LOCALAPPDATA%\Luna Calculator\notes.json` dosyasında tutulur. Dil tercihi, işlem geçmişi, bellek, direnç renkleri ve değerleri, alarm ayarları ve şehirler aynı klasördeki `preferences.json` dosyasına kaydedilir. Dosyalar düz metindir. Luna Calculator bu verileri bir sunucuya göndermez.
 
 Eski Luma sürümünü kullandıysanız, yeni uygulama ilk açılışta eski klasördeki notlarınızı ve ayarlarınızı kopyalar. Özgün dosyalar yerinde kalır.
 
@@ -100,4 +112,4 @@ Eski Luma sürümünü kullandıysanız, yeni uygulama ilk açılışta eski kla
 .\.venv\Scripts\python.exe main.py --self-test
 ```
 
-İlk komut matematik, birim dönüşümü, devre hesapları, zaman araçları ve arayüz testlerini çalıştırır. İkinci komut geçici bir veri klasörüyle dokuz sayfayı on dilde açar, direnç renk kodlarını ve örnek bir işlemi doğrular.
+İlk komut matematik, birim dönüşümü, devre hesapları, zaman araçları ve arayüz testlerini çalıştırır. İkinci komut geçici bir veri klasörüyle dokuz sayfayı on dilde açar, iki yönlü direnç dönüşümünü ve örnek bir işlemi doğrular.

@@ -55,6 +55,16 @@ def main():
                     app.processEvents()
                     passed &= len(bands.diagram.colors) == count
                 passed &= bands.reading.ohms == 4700 and bands.reading.tolerance == 5
+                bands.direction.button(1).click()
+                entry = bands.reverse
+                entry.amount.setText("2.21")
+                entry.unit.setCurrentText("kΩ")
+                entry.tolerance.setCurrentIndex(entry.tolerance.findData("1"))
+                app.processEvents()
+                passed &= bands.diagram.colors == ("red", "red", "brown", "brown", "brown")
+                bands.direction.button(0).click()
+                passed &= bands.count == 5
+                bands.counts.button(4).click()
             window.calc.load("√(3² + 4²)")
             window.calc.commit()
             passed &= window.calc.result.text() == "5"

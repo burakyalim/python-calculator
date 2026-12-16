@@ -192,9 +192,14 @@ class Window(QMainWindow):
         index = self.pages.currentIndex()
         calc, conv, circuit = (self.pages.widget(i) for i in range(3))
         timer, stopwatch, alarm, notes = self.timer, self.stopwatch, self.alarm, self.notes
+        unfinished = (self.resistor.reverse.snapshot()
+                      if self.resistor.direction.checkedId() == 1 and self.resistor.reading is None else None)
         previous = self.takeCentralWidget()
         previous.hide()
         self._build()
+        if unfinished:
+            self.resistor.set_reverse(unfinished)
+
         def number_text(text):
             return normalize_digits(text).replace(",", ".").replace(".", decimal_mark())
 

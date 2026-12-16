@@ -77,7 +77,7 @@ class ResistorDiagram(QWidget):
 
     def _index_at(self, point):
         scale, left, top = self._geometry()
-        if scale > 0 and 7 < (point.y() - top) / scale < 148:
+        if self.colors and scale > 0 and 7 < (point.y() - top) / scale < 148:
             x = (point.x() - left) / scale
             for index, center in enumerate(_CENTERS[len(self.colors)]):
                 if abs(x - center) <= 18:

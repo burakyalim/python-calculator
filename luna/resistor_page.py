@@ -9,7 +9,8 @@ from PySide6.QtWidgets import (
 from .i18n import decimal_mark, language, tr
 from .resistor import DIGITS, MULTIPLIERS, TEMPCO, TOLERANCES, choices, decode, roles
 from .resistor_diagram import COLORS, ResistorDiagram, swatch
-from .ui import button, column, label, panel, row
+from .resistor_input import ReverseInput
+from .ui import button, column, icon, label, panel, row
 
 EXAMPLES = {
     3: ("orange", "orange", "brown"),
@@ -110,11 +111,12 @@ class ResistorPage(QWidget):
         self.state, self.save = state, save
         self.swatches = {key: swatch(key) for key in COLORS}
         layout = row(self, gap=14)
-        inputs, results = panel(), panel()
+        inputs, self.results = panel(), panel()
         layout.addWidget(inputs, 42)
-        layout.addWidget(results, 58)
-        self._make_inputs(inputs)
-        self._make_results(results)
+        layout.addWidget(self.results, 58)
+        self._make_modes(inputs)
+        self._make_results(self.results)
+        self._make_warning(layout)
         self.saved = {}
         stored = state.get("resistor_bands", {})
         if isinstance(stored, dict):
@@ -127,18 +129,110 @@ class ResistorPage(QWidget):
         if type(count) is not int or count not in EXAMPLES:
             count = 4
         self._configure(count, persist=False)
+        draft = state.get("resistor_input")
+        if self.reverse.accepts(draft):
+            self.set_reverse(draft)
+
+    def _make_modes(self, panel):
+        layout = column(panel, gap=7, pad=15)
+        switch = row(gap=4)
+        self.direction = QButtonGroup(self)
+        for i, name in enumerate(("Renkten değere", "Değerden renge")):
+            tab = button(tr(name))
+            tab.setCheckable(True)
+            tab.setChecked(i == 0)
+            tab.setFixedHeight(34)
+            tab.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            tab.setStyleSheet("QPushButton {padding:3px 5px; font-size:13px; font-weight:600;}"
+                              "QPushButton:checked {background:#88ebce; color:#10352c;}")
+            self.direction.addButton(tab, i)
+            switch.addWidget(tab, 1)
+        layout.addLayout(switch)
+        self.forward = QWidget()
+        self._make_inputs(self.forward)
+        self.reverse = ReverseInput(self.swatches)
+        self.reverse.hide()
+        layout.addWidget(self.forward, 1)
+        layout.addWidget(self.reverse, 1)
+        self.direction.idClicked.connect(self._change_direction)
+        self.reverse.changed.connect(self._encode)
+
+    def _make_warning(self, layout):
+        self.warning = panel()
+        layout.addWidget(self.warning, 58)
+        details = column(self.warning, gap=12, pad=22)
+        details.addStretch()
+        glyph = label("")
+        glyph.setPixmap(icon("bands", "#f2ba8a", 46).pixmap(46, 46))
+        details.addWidget(glyph, 0, Qt.AlignmentFlag.AlignCenter)
+        title = label(tr("Geçerli bant kodu yok"), "heading")
+        title.setWordWrap(True)
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        details.addWidget(title)
+        self.problem = label("", "muted")
+        self.problem.setWordWrap(True)
+        self.problem.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        details.addWidget(self.problem)
+        self.suggestion = button(tr("Bant sayısını değiştirin."), self._suggested_count)
+        details.addWidget(self.suggestion, 0, Qt.AlignmentFlag.AlignCenter)
+        details.addStretch()
+        self.warning.hide()
+
+    def _suggested_count(self):
+        self.reverse.count.setCurrentIndex(self.reverse.count.findData(self.suggested))
+
+    def _change_direction(self, mode):
+        if mode == 1:
+            if self.reverse.isHidden():
+                # Preserve explicitly selected precision when converting an existing part.
+                value, unit = _ohms(self.reading.ohms).split(" ")
+                self.set_reverse({"value": value.replace(decimal_mark(), "."),
+                                  "unit": unit, "tolerance": str(self.reading.tolerance),
+                                  "count": self.count if self.count >= 5 else 0,
+                                  "tempco": self.reading.tempco or 50})
+            self.reverse.amount.setFocus()
+            self.reverse.amount.selectAll()
+        elif not self.reverse.isHidden():
+            colors = self.diagram.colors
+            self.reverse.hide()
+            self.forward.show()
+            self.state.pop("resistor_input", None)
+            if colors:
+                self.saved[len(colors)] = colors
+            self._configure(len(colors) or self.count)
+
+    def set_reverse(self, data):
+        self.direction.button(1).setChecked(True)
+        self.forward.hide()
+        self.reverse.show()
+        self.reverse.load(data)
+
+    def _encode(self):
+        if self.direction.checkedId() != 1:
+            return
+        colors, message, self.suggested = self.reverse.calculate()
+        self.reverse.show_colors(colors)
+        self.problem.setText(message)
+        if not colors:
+            self.state.pop("resistor_input", None)
+            self.diagram.show_bands(())
+            self.reading = None
+            for field in (self.result, self.tolerance, self.formula, self.bounds, self.tempco):
+                field.clear()
+            self.copy.setEnabled(False)
+            self.results.hide()
+            self.warning.show()
+            self.suggestion.setVisible(self.suggested is not None)
+            return
+        self.state["resistor_input"] = self.reverse.snapshot()
+        self._display(colors)
 
     def _make_inputs(self, panel):
-        layout = column(panel, gap=6, pad=16)
-        title = row(gap=4)
-        title.addWidget(label(tr("Bant sayısı"), "heading"))
-        title.addStretch()
+        layout = column(panel, gap=6)
         self.restore = button("", self._reset, "flat", "reset")
         self.restore.setToolTip(tr("Örneğe dön"))
         self.restore.setAccessibleName(self.restore.toolTip())
         self.restore.setFixedSize(34, 30)
-        title.addWidget(self.restore)
-        layout.addLayout(title)
         buttons = row(gap=6)
         self.counts = QButtonGroup(self)
         for count in EXAMPLES:
@@ -146,9 +240,12 @@ class ResistorPage(QWidget):
             item.setCheckable(True)
             item.setAccessibleName(f'{tr("Bant sayısı")} {count}')
             item.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-            item.setStyleSheet("QPushButton:checked {background:#88ebce; color:#10352c; font-weight:700;}")
+            item.setToolTip(item.accessibleName())
+            item.setFixedHeight(32)
+            item.setStyleSheet("QPushButton {padding:2px 6px;} QPushButton:checked {background:#304c47; color:#92f3d4; font-weight:700;}")
             self.counts.addButton(item, count)
             buttons.addWidget(item)
+        buttons.addWidget(self.restore)
         layout.addLayout(buttons)
         self.counts.idClicked.connect(self._switch_count)
         self.fields = []
@@ -241,6 +338,8 @@ class ResistorPage(QWidget):
         self.feedback.timeout.connect(lambda: self.copy.setText(tr("Sonucu kopyala")))
 
     def _pick(self, index):
+        if self.direction.checkedId() == 1:
+            self.direction.button(0).click()
         self.selectors[index].setFocus()
         self.selectors[index].showPopup()
 
@@ -290,27 +389,33 @@ class ResistorPage(QWidget):
     def _refresh(self, persist):
         colors = tuple(box.currentData() for box in self.selectors[:self.count])
         self.saved[self.count] = colors
-        self.diagram.show_bands(colors)
-        self.reading = reading = decode(colors)
         for palette, label_value, role, color in zip(self.palettes, self.values, self.layout_roles, colors):
             palette.sync(role)
             label_value.setText(_band_value(role, color))
-        n = self.layout_roles.index("multiplier")
+        self._display(colors)
+        if persist:
+            self.state["resistor_count"] = self.count
+            self.state["resistor_bands"] = {str(k): list(v) for k, v in self.saved.items()}
+            self.save()
+
+    def _display(self, colors):
+        self.warning.hide()
+        self.results.show()
+        self.copy.setEnabled(True)
+        self.diagram.show_bands(colors)
+        self.reading = reading = decode(colors)
+        n = roles(len(colors)).index("multiplier")
         digits = "".join(str(DIGITS[c]) for c in colors[:n])
         multiplier = _number(MULTIPLIERS[colors[n]])
         self.formula.setText(f"{digits} × {multiplier} Ω = {_number(reading.ohms)} Ω")
         self.result.setText(_ohms(reading.ohms))
-        self.tolerance_title.setText(tr("Tolerans") + (" · " + tr("Bant yok") if self.count == 3 else ""))
+        self.tolerance_title.setText(tr("Tolerans") + (" · " + tr("Bant yok") if len(colors) == 3 else ""))
         self.tolerance.setText(_tolerance(reading.tolerance))
         self.bounds.setText(f"{_ohms(reading.minimum)}  –  {_ohms(reading.maximum)}")
         self.temperature.setVisible(reading.tempco is not None)
         self.tempco.setText(f"±{reading.tempco} ppm/K" if reading.tempco is not None else "")
         self.copy.setText(tr("Sonucu kopyala"))
         self.feedback.stop()
-        if persist:
-            self.state["resistor_count"] = self.count
-            self.state["resistor_bands"] = {str(k): list(v) for k, v in self.saved.items()}
-            self.save()
 
     def _copy(self):
         parts = [self.result.text() + " " + self.tolerance.text(), self.bounds.text()]

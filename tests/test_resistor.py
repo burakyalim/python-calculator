@@ -1,9 +1,9 @@
 """Known color codes and the boundary cases of each band type."""
 
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from unittest import TestCase
 
-from luna.resistor import choices, decode, roles
+from luna.resistor import choices, decode, encode, roles
 
 
 class ResistorTests(TestCase):
@@ -89,3 +89,68 @@ class ResistorTests(TestCase):
         for count, index in ((4, -1), (4, 4), (7, 1), (3, 1.5)):
             with self.subTest(count=count, index=index), self.assertRaises(ValueError):
                 choices(count, index)
+
+
+class EncodeTests(TestCase):
+    def test_shortest_exact_code(self):
+        for ohms, percent, colors in (
+            (6800, 20, "blue gray red"),
+            (4700, 5, "yellow violet red gold"),
+            ("4.70000e3", "5.00", "yellow violet red gold"),
+            (4.7, 10, "yellow violet gold silver"),
+            ("0.01", "0.01", "brown black pink gray"),
+            (Decimal("0.10"), 0.25, "brown black silver blue"),
+            ("0.123", 0.5, "brown red orange pink green"),
+            (249_000, 1, "red yellow white orange brown"),
+            (100_000_000_000, 2, "brown black black white red"),
+            (999_000_000_000, 0.1, "white white white white violet"),
+        ):
+            with self.subTest(ohms=ohms):
+                bands = encode(ohms, percent)
+                self.assertEqual(bands, tuple(colors.split()))
+                self.assertEqual(decode(bands).ohms, Decimal(str(ohms)))
+                self.assertEqual(decode(bands).tolerance, Decimal(str(percent)))
+
+    def test_manual_width_and_temperature_coefficient(self):
+        code = ("yellow", "violet", "black", "brown", "gold")
+        self.assertEqual(encode(4700, 5, 5), code)
+        self.assertEqual(encode(4700, 5, tempco=50), (*code, "red"))
+        self.assertEqual(encode(4700, 5, 6, "15.0"), (*code, "orange"))
+        for count in range(3, 7):
+            for index in range(count):
+                for color in choices(count, index):
+                    bands = ["brown"] * count
+                    bands[index] = color
+                    value = decode(bands)
+                    with self.subTest(bands=bands):
+                        self.assertEqual(encode(value.ohms, value.tolerance, count, value.tempco),
+                                         tuple(bands))
+
+    def test_unrepresentable_values_never_round(self):
+        with localcontext() as ctx:
+            ctx.prec = 2
+            self.assertEqual(encode("249", 1), ("red", "yellow", "white", "black", "brown"))
+            for value in ("0.0099", "0.0123", "1234", "1000000000000", "1e9999999",
+                          "1e-9999999", "4700." + "0" * 60 + "1"):
+                with self.subTest(value=value), self.assertRaises(ValueError):
+                    encode(value, 5)
+
+    def test_invalid_numbers(self):
+        for value in (0, -1, True, None, "", "1__0", "2k", "1,2", float("nan"),
+                      Decimal("sNaN"), float("inf"), "-Infinity", (0, (1,), 1)):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    encode(value, 5)
+                with self.assertRaises(ValueError):
+                    encode(100, value)
+                with self.assertRaises(ValueError):
+                    encode(100, 1, 6, value)
+
+    def test_incompatible_layouts_and_unsupported_bands(self):
+        for args in (
+            (4700, 3), (123, 20), (4700, 20, 4), (4700, 5, 3), (4700, 5, 4.0),
+            (4700, 5, 7), (123, 1, 4), ("0.01", 1, 5), (4700, 5, 5, 100),
+            (4700, 5, 6), (4700, 20, None, 50), (100, 1, 6, 13), (100, 1, 6, 5.5),
+        ):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                encode(*args)
