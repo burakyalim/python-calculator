@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from PySide6.QtCore import QEvent, QIODevice, QLockFile, QSaveFile, QStandardPaths
 from PySide6.QtWidgets import QApplication, QMessageBox
 
+from luna import __version__
 from luna.main import Window
 from luna.i18n import LANGUAGES, tr
 
@@ -34,12 +35,13 @@ def main():
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
     app = QApplication(sys.argv)
     app.setApplicationName("Luna Calculator")
+    app.setApplicationVersion(__version__)
     app.setStyle("Fusion")
     if smoke:
         with TemporaryDirectory() as folder:
             window = Window(Path(folder))
             window.show()
-            passed = window.languages.currentData() == "en" and window.pages.count() == 8
+            passed = window.languages.currentData() == "en" and window.pages.count() == 9
             for code in LANGUAGES:
                 window.switch_language(code)
                 app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
@@ -47,6 +49,12 @@ def main():
                 for page in range(window.pages.count()):
                     window.select(page)
                     app.processEvents()
+                bands = window.resistor
+                for count in (3, 5, 6, 4):
+                    bands.counts.button(count).click()
+                    app.processEvents()
+                    passed &= len(bands.diagram.colors) == count
+                passed &= bands.reading.ohms == 4700 and bands.reading.tolerance == 5
             window.calc.load("√(3² + 4²)")
             window.calc.commit()
             passed &= window.calc.result.text() == "5"

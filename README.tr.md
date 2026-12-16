@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Luna Calculator</h1>
-<p align="center">Bilimsel hesap makinesi ve elektronik araçları · 10 dil · Çevrimdışı</p>
+<p align="center">v1.2.0 · Bilimsel hesap makinesi ve elektronik araçları · 10 dil · Çevrimdışı</p>
 
 <p align="center">
   <a href="https://github.com/burakyalim/python-calculator/releases/latest/download/Luna.Calculator.exe"><img src="assets/indir-windows.svg" width="300" height="52" alt="Luna Calculator’ı Windows x64 için indir (.exe)"></a>
@@ -15,11 +15,23 @@
 
 ## Proje hakkında
 
-Luna Calculator, öğrencilerin ve mühendislerin devre hesapları yaparken, ölçüm alırken ve sonuçları kaydederken kullandığı sekiz aracı tek pencerede toplar. İnternet bağlantısı olmadan çalışır, notlarınızı ve işlem geçmişinizi bilgisayarınızda saklar, dil tercihinizi hatırlar.
+Luna Calculator, öğrencilerin ve mühendislerin devre hesapları yaparken, ölçüm alırken ve sonuçları kaydederken kullandığı dokuz aracı tek pencerede toplar. İnternet bağlantısı olmadan çalışır, notlarınızı ve işlem geçmişinizi bilgisayarınızda saklar, dil tercihinizi hatırlar.
 
-Örneğin, Elektronik bölümüne **12 V** gerilim ve **1 kΩ** direnç girdiğinizde devre şemasını, **12 mA** akımı ve **144 mW** gücü görebilirsiniz. Kronometreyi başlatıp ölçümünüzü yapın ve sonucu Not Defteri’ne yazın. Araçlar arasında geçiş yaparken kronometre çalışmaya devam eder. Elektronik bölümüne döndüğünüzde girdiğiniz değerler yerinde kalır.
+Elektronik bölümünde devrenizin değerlerini girin ve sonuçları şemayla birlikte inceleyin. Kronometreyi başlatıp ölçümünüzü yapın ve sonucu Not Defteri’ne yazın. Araçlar arasında geçiş yaparken kronometre çalışmaya devam eder. Elektronik bölümüne döndüğünüzde girdiğiniz değerler yerinde kalır.
 
 ![Bilimsel hesap makinesi, tuş takımı ve işlem geçmişi](assets/turkish.png)
+
+## v1.2.0 ile gelen yenilik · Direnç renk kodu hesaplayıcısı
+
+**Direnç renkleri** aracını `Ctrl+9` ile açın. Bant sayısını seçin (3, 4, 5 veya 6) ve renkleri soldan sağa girin. Çizimdeki bir banda tıklayarak o bandın renk menüsünü açabilirsiniz. Her seçimde direnç çizimi, formül ve sonuçlar birlikte güncellenir.
+
+![Sarı, mor, kırmızı ve altın bantlı direnç ile tolerans aralığı](assets/resistor-tr.png)
+
+**Dört bantlı örneği deneyin.** Sarı ve mor bantlar 4 ve 7 rakamlarını verir. Kırmızı bant 47’yi 100 ile çarpar. Altın bant ±%5 toleransı gösterir. Sonuç **4,7 kΩ ±%5** olur. Direnç değeri **4,465 ile 4,935 kΩ** arasındadır.
+
+- Üç bantlı dirençlerde tolerans ±%20 kabul edilir. Beş ve altı bantlı dirençlerde ilk üç bant anlamlı rakamları verir. Altıncı bant sıcaklık katsayısını ppm/K cinsinden gösterir.
+- **Sonucu kopyala** düğmesiyle direnç değerini, toleransı ve aralığı notlarınıza aktarabilirsiniz. Uygulama her bant sayısı için renklerinizi ayrı hatırlar. Sıfırlama oku seçili bant sayısının örneğini geri getirir.
+- Renklerin anlamları [IEC 60062:2016, Tablo 1](https://cdn.standards.iteh.ai/samples/20940/b5fb592a1a1749c79f33e4d987f7fefb/IEC-60062-2016.pdf#page=11) esas alınarak belirlenmiştir. Standart dışı işaretler için üreticinin teknik belgesine bakın.
 
 ## Dil seçimi
 
@@ -39,6 +51,7 @@ Luna Calculator, öğrencilerin ve mühendislerin devre hesapları yaparken, öl
 | `Ctrl+6` | Alarm | Tek seferlik veya seçili günlerde tekrarlayan alarmlar ve 5 dakika erteleme |
 | `Ctrl+7` | Dünya saati | 72 şehir, analog ve dijital saatler, yerel saat farkı ve yaz saati desteği |
 | `Ctrl+8` | Not defteri | Otomatik kayıt, arama, birden çok not, metin içe ve dışa aktarma |
+| `Ctrl+9` | Direnç renkleri | 3–6 bantlı etkileşimli çizim, direnç değeri, tolerans aralığı ve sıcaklık katsayısı |
 
 <p align="center">
   <img width="49%" src="assets/electronics.png" alt="Ohm yasası ve güç hesabı">
@@ -76,7 +89,7 @@ Derleme tamamlanınca `dist\Luna Calculator.exe` dosyasını çift tıklayın. B
 
 ## Yerel kayıtlar
 
-Windows'ta notlar `%LOCALAPPDATA%\Luna Calculator\notes.json` dosyasında tutulur. Dil tercihi, işlem geçmişi, bellek, alarm ayarları ve şehirler aynı klasördeki `preferences.json` dosyasına kaydedilir. Dosyalar düz metindir. Luna Calculator bu verileri bir sunucuya göndermez.
+Windows'ta notlar `%LOCALAPPDATA%\Luna Calculator\notes.json` dosyasında tutulur. Dil tercihi, işlem geçmişi, bellek, direnç renkleri, alarm ayarları ve şehirler aynı klasördeki `preferences.json` dosyasına kaydedilir. Dosyalar düz metindir. Luna Calculator bu verileri bir sunucuya göndermez.
 
 Eski Luma sürümünü kullandıysanız, yeni uygulama ilk açılışta eski klasördeki notlarınızı ve ayarlarınızı kopyalar. Özgün dosyalar yerinde kalır.
 
@@ -87,4 +100,4 @@ Eski Luma sürümünü kullandıysanız, yeni uygulama ilk açılışta eski kla
 .\.venv\Scripts\python.exe main.py --self-test
 ```
 
-İlk komut matematik, birim dönüşümü, devre hesapları, zaman araçları ve arayüz testlerini çalıştırır. İkinci komut geçici bir veri klasörüyle sekiz sayfayı on dilde açar ve bir örnek işlemi doğrular.
+İlk komut matematik, birim dönüşümü, devre hesapları, zaman araçları ve arayüz testlerini çalıştırır. İkinci komut geçici bir veri klasörüyle dokuz sayfayı on dilde açar, direnç renk kodlarını ve örnek bir işlemi doğrular.

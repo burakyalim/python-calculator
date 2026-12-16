@@ -10,6 +10,7 @@ MINT = "#88ebce"
 MUTED = "#a1aabc"
 
 PATHS = {
+    "bands": "M1 12h4m14 0h4M7 7h10q2 0 2 2v6q0 2-2 2H7q-2 0-2-2V9q0-2 2-2zM9 7v10m6-10v10",
     "calc": "M7 2h10q3 0 3 3v14q0 3-3 3H7q-3 0-3-3V5q0-3 3-3zM8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 16.5h.1m3.9 0h.1m3.9 0h.1",
     "swap": "M3 7h17l-4-4M21 17H4l4 4",
     "chip": "M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3",

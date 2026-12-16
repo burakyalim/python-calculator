@@ -42,7 +42,7 @@ class DesktopTests(TestCase):
         self.directory.cleanup()
 
     def test_pages_and_cities(self):
-        self.assertEqual(self.win.pages.count(), 8)
+        self.assertEqual(self.win.pages.count(), 9)
         for i, b in enumerate(self.win.links):
             b.click()
             self.app.processEvents()
@@ -88,6 +88,46 @@ class DesktopTests(TestCase):
             view.mode.setCurrentIndex(i)
             self.assertTrue(view.result.text())
             self.assertTrue(view.copy.isEnabled())
+
+    def test_resistor_palette_and_color_roles(self):
+        self.win.links[8].click()
+        self.app.processEvents()
+        view = self.win.resistor
+        self.assertEqual(view.result.text(), "4.7 kΩ")
+        self.assertEqual(view.tolerance.text(), "±5%")
+        self.assertEqual(view.bounds.text(), "4.465 kΩ  –  4.935 kΩ")
+        self.assertEqual(view.selectors[0].findData("black"), -1)
+        self.assertEqual(view.selectors[1].findData("gold"), -1)
+        red = view.selectors[0].findData("red")
+        view.palettes[0].group.button(red).click()
+        self.assertEqual(view.result.text(), "2.7 kΩ")
+        self.assertEqual(view.diagram.colors, ("red", "violet", "red", "gold"))
+        view.selectors[3].setCurrentIndex(view.selectors[3].findData("silver"))
+        self.assertEqual(view.tolerance.text(), "±10%")
+        self.assertEqual(view.reading.minimum, 2430)
+        self.assertEqual(view.reading.maximum, 2970)
+        view.copy.click()
+        self.assertIn("2.7 kΩ ±10%", self.app.clipboard().text())
+        view.restore.click()
+        self.assertEqual(view.result.text(), "4.7 kΩ")
+
+    def test_resistor_modes_and_memory(self):
+        self.win.select(8)
+        view = self.win.resistor
+        view.counts.button(3).click()
+        self.assertEqual(view.tolerance.text(), "±20%")
+        self.assertTrue(view.selectors[3].isHidden() or view.fields[3].isHidden())
+        view.selectors[0].setCurrentIndex(view.selectors[0].findData("brown"))
+        for count in (4, 5, 6, 3, 6):
+            view.counts.button(count).click()
+            self.assertEqual(len(view.diagram.colors), count)
+            self.assertEqual(view.temperature.isHidden(), count != 6)
+        self.assertEqual(view.tempco.text(), "±50 ppm/K")
+        saved = load_state(self.win.path)
+        self.assertEqual(saved["resistor_count"], 6)
+        self.assertEqual(saved["resistor_bands"]["3"], ["brown", "orange", "brown"])
+        view.counts.button(3).click()
+        self.assertEqual(view.result.text(), "130 Ω")
 
     def test_timer_and_stopwatch_survive_navigation(self):
         timer, watch = self.win.timer, self.win.stopwatch

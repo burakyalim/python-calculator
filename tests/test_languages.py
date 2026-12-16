@@ -121,6 +121,20 @@ class LanguageWindowTests(TestCase):
         self.assertEqual(win.calc.memory, 2.5)
         self.assertEqual(win.calc.history[0][0], "5/2")
 
+    def test_resistor_language_change_keeps_selected_bands(self):
+        win = self.win
+        win.select(8)
+        selector = win.resistor.selectors[2]
+        selector.setCurrentIndex(selector.findData("gold"))
+        for code in ("tr", "ar", "en"):
+            win.switch_language(code)
+            self.assertEqual(win.pages.currentIndex(), 8)
+            view = win.resistor
+            self.assertEqual(view.diagram.colors, ("yellow", "violet", "gold", "gold"))
+            self.assertEqual(view.diagram.layoutDirection(), Qt.LayoutDirection.LeftToRight)
+            self.assertEqual(view.tolerance.text(), {"tr": "±%5", "ar": "±5٪", "en": "±5%"}[code])
+            self.assertEqual(view.result.text(), {"tr": "4,7 Ω", "ar": "4٫7 Ω", "en": "4.7 Ω"}[code])
+
     def test_native_digits_and_arabic_direction(self):
         win = self.win
         win.switch_language("ar")

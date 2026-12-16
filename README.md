@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Luna Calculator</h1>
-<p align="center">Scientific calculator and electronics tools · 10 languages · Offline</p>
+<p align="center">v1.2.0 · Scientific calculator and electronics tools · 10 languages · Offline</p>
 
 <p align="center">
   <a href="https://github.com/burakyalim/python-calculator/releases/latest/download/Luna.Calculator.exe"><img src="assets/download-windows.svg" width="300" height="52" alt="Download Luna Calculator for Windows x64 (.exe)"></a>
@@ -15,11 +15,23 @@
 
 ## About Luna Calculator
 
-Luna Calculator brings eight tools into one desktop window for students, engineers and anyone working with measurements. It runs offline, keeps your notes and calculations on your computer, and remembers your preferred language.
+Luna Calculator brings nine tools into one desktop window for students, engineers and anyone working with measurements. It runs offline, keeps your notes and calculations on your computer, and remembers your preferred language.
 
-For example, enter **12 V** and **1 kΩ** in Electronics to see the circuit diagram, the current **12 mA** and the power **144 mW**. Start the stopwatch, take a measurement and record the result in Notebook. The stopwatch keeps running while you switch tools, and your circuit values are still there when you return.
+Use the scientific calculator to check a formula, convert a measurement or work through a circuit with a live diagram. Start the stopwatch and record a measurement in Notebook. When you return, the stopwatch is still running and your circuit values are still there.
 
 ![Scientific calculator with a live result and recent calculations](assets/calculator.png)
+
+## New in v1.2.0 · Resistor color code
+
+Open **Resistor bands** with `Ctrl+9`. Choose 3, 4, 5 or 6 bands, then select colors from left to right. Click a band in the drawing to open its color menu. The resistor, formula and results update together.
+
+![Four-band resistor with yellow, violet, red and gold bands and a live tolerance range](assets/resistor.png)
+
+**Try the four-band example.** Yellow and violet give the digits 4 and 7. Red multiplies 47 by 100. Gold gives a tolerance of ±5%. The result is **4.7 kΩ ±5%**, with a range of **4.465 to 4.935 kΩ**.
+
+- Three bands use the default ±20% tolerance. Five and six bands use three significant digits. The sixth band gives the temperature coefficient in ppm/K.
+- Use **Copy result** to paste the value, tolerance and range into your notes. Each band count remembers its own colors. The reset arrow restores the example for that count.
+- Color assignments follow [IEC 60062:2016, Table 1](https://cdn.standards.iteh.ai/samples/20940/b5fb592a1a1749c79f33e4d987f7fefb/IEC-60062-2016.pdf#page=11). Check the component datasheet for nonstandard markings.
 
 ## Languages
 
@@ -41,6 +53,7 @@ Mandarin Chinese uses simplified characters. Portuguese uses Brazilian conventio
 | `Ctrl+6` | Alarms | One-time alarms, weekly schedules and five-minute snooze |
 | `Ctrl+7` | World clock | 72 cities, analog and digital clocks, local time differences and daylight saving time |
 | `Ctrl+8` | Notebook | Multiple notes, autosave, search and plain text import and export |
+| `Ctrl+9` | Resistor bands | Interactive 3–6 band diagram, resistance, tolerance limits and temperature coefficient |
 
 <p align="center">
   <img width="49%" src="assets/electronics.png" alt="Ohm’s law and power calculations">
@@ -78,7 +91,7 @@ Open `dist\Luna Calculator.exe` to run the packaged app. It includes the Python 
 
 ## Local data
 
-On Windows, the app stores notes in `%LOCALAPPDATA%\Luna Calculator\notes.json`. Language, history, memory, alarms and cities are stored in `preferences.json` in the same folder. Both files are plain text and stay on your computer.
+On Windows, the app stores notes in `%LOCALAPPDATA%\Luna Calculator\notes.json`. Language, history, memory, resistor colors, alarms and cities are stored in `preferences.json` in the same folder. Both files are plain text and stay on your computer.
 
 Upgrading from Luma? Luna Calculator copies the previous app’s notes and preferences on first launch and leaves the originals in place.
 
@@ -89,4 +102,4 @@ Upgrading from Luma? Luna Calculator copies the previous app’s notes and prefe
 .\.venv\Scripts\python.exe main.py --self-test
 ```
 
-The test suite covers calculations, conversions, electronics, clocks, language changes and data migration. The self-test opens all eight pages in each language and checks a sample calculation in a temporary data folder. The executable accepts the same `--self-test` flag.
+The test suite covers calculations, conversions, electronics, clocks, language changes and data migration. The self-test opens all nine pages in each language and checks resistor codes and a sample calculation in a temporary data folder. The executable accepts the same `--self-test` flag.

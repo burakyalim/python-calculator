@@ -10,10 +10,12 @@ from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QComboBox, QFrame, QMainWindow, QMessageBox, QStackedWidget, QWidget
 )
 
+from . import __version__
 from .calculator import CalculatorPage
 from .converter import ConverterPage
 from .electronics import ElectronicsPage
 from .notes import NotesPage
+from .resistor_page import ResistorPage
 from .timepages import AlarmPage, Alert, StopwatchPage, TimerPage, duration
 from .ui import MINT, MUTED, button, column, icon, label, row
 from .world import WorldPage
@@ -29,6 +31,7 @@ NAV = (
     ("alarm", "Alarm", "Alarmlar"),
     ("world", "Dünya saati", "Dünya saati"),
     ("file", "Not defteri", "Not defteri"),
+    ("bands", "Direnç renkleri", "Direnç renk kodu"),
 )
 
 
@@ -81,7 +84,7 @@ class Window(QMainWindow):
         sidebar.setObjectName("sidebar")
         sidebar.setFixedWidth(218)
         layout.addWidget(sidebar)
-        nav = column(sidebar, 4, 14)
+        nav = column(sidebar, 3, 14)
         brand = row(gap=10)
         brand.setContentsMargins(3, 6, 0, 12)
         mark = label("")
@@ -95,11 +98,13 @@ class Window(QMainWindow):
         brand.addStretch()
         nav.addLayout(brand)
         self.group = QButtonGroup(self.center)
-        self.links = []
+        self.links = [None] * len(NAV)
         self.shortcuts = []
-        for i, (glyph, title, _) in enumerate(NAV):
+        # Group resistor bands with electronics without changing existing shortcuts.
+        for i in (0, 1, 2, 8, 3, 4, 5, 6, 7):
+            glyph, title, _ = NAV[i]
             if i in (0, 3, 7):
-                nav.addSpacing(9)
+                nav.addSpacing(6)
                 nav.addWidget(label(tr({0: "HESAPLAMA", 3: "ZAMAN", 7: "ÇALIŞMA"}[i]), "section"))
                 nav.addSpacing(2)
             title = tr(title)
@@ -111,7 +116,7 @@ class Window(QMainWindow):
             b.setAccessibleName(title)
             nav.addWidget(b)
             self.group.addButton(b, i)
-            self.links.append(b)
+            self.links[i] = b
             shortcut = QShortcut(QKeySequence(f"Ctrl+{i+1}"), self.center)
             shortcut.activated.connect(b.click)
             self.shortcuts.append(shortcut)
@@ -157,8 +162,9 @@ class Window(QMainWindow):
         self.alarm = AlarmPage(self.state, self.save)
         self.world = WorldPage(self.state, self.save)
         self.notes = NotesPage(self.path.parent)
+        self.resistor = ResistorPage(self.state, self.save)
         for page in (self.calc, ConverterPage(), ElectronicsPage(), self.timer,
-                     self.stopwatch, self.alarm, self.world, self.notes):
+                     self.stopwatch, self.alarm, self.world, self.notes, self.resistor):
             self.pages.addWidget(page)
         area.addWidget(self.pages, 1)
         self.group.idClicked.connect(self.select)
@@ -330,7 +336,7 @@ class Window(QMainWindow):
         elif pending:
             status = tr("Alarm") + "   " + min(pending).strftime("%d.%m  %H:%M")
         else:
-            status = "Luna Calculator    /    1.1"
+            status = f"Luna Calculator    /    {__version__}"
         self.status.setText(status)
 
     def closeEvent(self, event):
