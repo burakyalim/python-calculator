@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Luna Calculator</h1>
-<p align="center">v1.3.0 · Scientific calculator and electronics tools · 10 languages · Offline</p>
+<p align="center">v1.4.0 · Scientific calculator and electronics tools · 10 languages · Offline</p>
 
 <p align="center">
   <a href="https://github.com/burakyalim/python-calculator/releases/latest/download/Luna.Calculator.exe"><img src="assets/download-windows.svg" width="300" height="52" alt="Download Luna Calculator for Windows x64 (.exe)"></a>
@@ -15,13 +15,32 @@
 
 ## About Luna Calculator
 
-Luna Calculator brings nine tools into one desktop window for students, engineers and anyone working with measurements. It runs offline, keeps your notes and calculations on your computer, and remembers your preferred language.
+Luna Calculator brings ten tools into one desktop window for students, engineers and anyone working with measurements. It runs offline, keeps your notes and calculations on your computer, and remembers your preferred language.
 
 Use the scientific calculator to check a formula, convert a measurement or work through a circuit with a live diagram. Start the stopwatch and record a measurement in Notebook. When you return, the stopwatch is still running and your circuit values are still there.
 
 ![Scientific calculator with a live result and recent calculations](assets/calculator.png)
 
-## New in v1.3.0 · Find the bands from a resistance value
+## New in v1.4.0 · SMD resistor codes
+
+Press `Ctrl+0` to open **SMD resistor**. In **Code to value**, enter the marking printed on the component. Try `103`. The first two digits give 10 and the last digit means multiply by 10³. The result is **10 kΩ**. Select an equivalent code to see how the same resistance is marked in another format.
+
+![SMD resistor marked 103, showing 10 kΩ and equivalent codes 1002 and 01C](assets/smd.png)
+
+In [**Value to code**](assets/smd-reverse.png), paste `47.5 kΩ` or enter the number and choose a unit. Select **EIA-96** to see `66C` on the resistor, then use **Copy code**. **Auto** tries three digits, four digits and EIA-96 in that order. A dash means the format cannot represent the exact value. Luna never rounds to a nearby resistance.
+
+| Resistance | 3-digit | 4-digit | EIA-96 |
+| --- | --- | --- | --- |
+| 0 Ω | `000` | `0000` | — |
+| 4.7 Ω | `4R7` | `4R70` | — |
+| 10 kΩ | `103` | `1002` | `01C` |
+| 47.5 kΩ | — | `4752` | `66C` |
+
+Use a period or comma for decimals and omit thousands separators. In `4R7`, the `R` marks the decimal point. After two digits, Luna reads the suffixes `R`, `S` and `H` as ×0.01, ×0.1 and ×10 respectively. [Manufacturers can use different multipliers](https://www.ttelectronics.com/TTElectronics/media/ProductFiles/Application-Note/TN004-Methods-for-Marking-Values-on-Resistors.pdf#page=2), so Luna flags these codes. Check the part’s datasheet before relying on them.
+
+## Resistor color bands
+
+### Find the bands from a resistance value
 
 Open **Resistor bands** with `Ctrl+9` and select **Value to colors**. Enter the resistance, choose the unit and tolerance, then read the numbered bands from left to right. You can also paste a value with its unit, such as `47.5 kΩ`.
 
@@ -66,6 +85,7 @@ Mandarin Chinese uses simplified characters. Portuguese uses Brazilian conventio
 | `Ctrl+7` | World clock | 72 cities, analog and digital clocks, local time differences and daylight saving time |
 | `Ctrl+8` | Notebook | Multiple notes, autosave, search and plain text import and export |
 | `Ctrl+9` | Resistor bands | Convert values to colors and colors to values, with a live diagram, tolerance limits and temperature coefficient |
+| `Ctrl+0` | SMD resistor | Read a marking or find exact 3-digit, 4-digit and EIA-96 codes for a resistance |
 
 <p align="center">
   <img width="49%" src="assets/electronics.png" alt="Ohm’s law and power calculations">
@@ -103,7 +123,7 @@ Open `dist\Luna Calculator.exe` to run the packaged app. It includes the Python 
 
 ## Local data
 
-On Windows, the app stores notes in `%LOCALAPPDATA%\Luna Calculator\notes.json`. Language, history, memory, resistor colors and values, alarms and cities are stored in `preferences.json` in the same folder. Both files are plain text and stay on your computer.
+On Windows, the app stores notes in `%LOCALAPPDATA%\Luna Calculator\notes.json`. Language, history, memory, resistor colors and values, SMD codes, alarms and cities are stored in `preferences.json` in the same folder. Both files are plain text and stay on your computer.
 
 Upgrading from Luma? Luna Calculator copies the previous app’s notes and preferences on first launch and leaves the originals in place.
 
@@ -114,4 +134,4 @@ Upgrading from Luma? Luna Calculator copies the previous app’s notes and prefe
 .\.venv\Scripts\python.exe main.py --self-test
 ```
 
-The test suite covers calculations, conversions, electronics, clocks, language changes and data migration. The self-test opens all nine pages in each language and checks both resistor conversion directions and a sample calculation in a temporary data folder. The executable accepts the same `--self-test` flag.
+The test suite covers calculations, conversions, electronics, clocks, language changes and data migration. The self-test opens all ten pages in each language and checks both directions for SMD codes and color bands, plus a sample calculation in a temporary data folder. The executable accepts the same `--self-test` flag.

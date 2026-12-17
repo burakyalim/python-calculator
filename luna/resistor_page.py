@@ -1,5 +1,4 @@
 """Color selection and live, localized results for through-hole resistors."""
-from decimal import Decimal
 
 from PySide6.QtCore import QSignalBlocker, QSize, Qt, QTimer
 from PySide6.QtWidgets import (
@@ -7,6 +6,7 @@ from PySide6.QtWidgets import (
 )
 
 from .i18n import decimal_mark, language, tr
+from .resistance import number as _number, ohms_text as _ohms
 from .resistor import DIGITS, MULTIPLIERS, TEMPCO, TOLERANCES, choices, decode, roles
 from .resistor_diagram import COLORS, ResistorDiagram, swatch
 from .resistor_input import ReverseInput
@@ -20,22 +20,6 @@ EXAMPLES = {
 }
 _ROLE_NAMES = {"digit": "Rakam {index}", "multiplier": "Çarpan",
                "tolerance": "Tolerans", "tempco": "Sıcaklık katsayısı"}
-
-
-def _number(amount):
-    raw = format(amount, "f") if isinstance(amount, Decimal) else str(amount)
-    if "." in raw:
-        raw = raw.rstrip("0").rstrip(".")
-    if len(raw) >= 5 and "." not in raw:
-        return format(int(raw), ",").replace(",", "\u202f")
-    return raw.replace(".", decimal_mark())
-
-
-def _ohms(value):
-    for scale, unit in ((10**12, "TΩ"), (10**9, "GΩ"), (10**6, "MΩ"), (1000, "kΩ"), (1, "Ω")):
-        if value >= scale:
-            return f"{_number(value / scale)} {unit}"
-    return f"{_number(value * 1000)} mΩ"
 
 
 def _tolerance(percent):

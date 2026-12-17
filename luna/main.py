@@ -16,6 +16,7 @@ from .converter import ConverterPage
 from .electronics import ElectronicsPage
 from .notes import NotesPage
 from .resistor_page import ResistorPage
+from .smd_page import SmdPage
 from .timepages import AlarmPage, Alert, StopwatchPage, TimerPage, duration
 from .ui import MINT, MUTED, button, column, icon, label, row
 from .world import WorldPage
@@ -32,6 +33,7 @@ NAV = (
     ("world", "Dünya saati", "Dünya saati"),
     ("file", "Not defteri", "Not defteri"),
     ("bands", "Direnç renkleri", "Direnç renk kodu"),
+    ("smd", "SMD direnç", "SMD direnç kodu"),
 )
 
 
@@ -100,8 +102,8 @@ class Window(QMainWindow):
         self.group = QButtonGroup(self.center)
         self.links = [None] * len(NAV)
         self.shortcuts = []
-        # Group resistor bands with electronics without changing existing shortcuts.
-        for i in (0, 1, 2, 8, 3, 4, 5, 6, 7):
+        # Group both resistor tools with electronics without changing existing shortcuts.
+        for i in (0, 1, 2, 8, 9, 3, 4, 5, 6, 7):
             glyph, title, _ = NAV[i]
             if i in (0, 3, 7):
                 nav.addSpacing(6)
@@ -112,12 +114,13 @@ class Window(QMainWindow):
             b.setCheckable(True)
             b.setIcon(icon(glyph))
             b.setIconSize(QSize(19, 19))
-            b.setToolTip(f"{title}   Ctrl+{i+1}")
+            sequence = f"Ctrl+{(i + 1) % 10}"
+            b.setToolTip(f"{title}   {sequence}")
             b.setAccessibleName(title)
             nav.addWidget(b)
             self.group.addButton(b, i)
             self.links[i] = b
-            shortcut = QShortcut(QKeySequence(f"Ctrl+{i+1}"), self.center)
+            shortcut = QShortcut(QKeySequence(sequence), self.center)
             shortcut.activated.connect(b.click)
             self.shortcuts.append(shortcut)
         nav.addStretch()
@@ -163,8 +166,9 @@ class Window(QMainWindow):
         self.world = WorldPage(self.state, self.save)
         self.notes = NotesPage(self.path.parent)
         self.resistor = ResistorPage(self.state, self.save)
+        self.smd = SmdPage(self.state)
         for page in (self.calc, ConverterPage(), ElectronicsPage(), self.timer,
-                     self.stopwatch, self.alarm, self.world, self.notes, self.resistor):
+                     self.stopwatch, self.alarm, self.world, self.notes, self.resistor, self.smd):
             self.pages.addWidget(page)
         area.addWidget(self.pages, 1)
         self.group.idClicked.connect(self.select)
@@ -190,6 +194,7 @@ class Window(QMainWindow):
             self.languages.setCurrentIndex(self.languages.findData(old))
             return
         index = self.pages.currentIndex()
+        smd_entry = self.smd.snapshot()
         calc, conv, circuit = (self.pages.widget(i) for i in range(3))
         timer, stopwatch, alarm, notes = self.timer, self.stopwatch, self.alarm, self.notes
         unfinished = (self.resistor.reverse.snapshot()
@@ -197,6 +202,7 @@ class Window(QMainWindow):
         previous = self.takeCentralWidget()
         previous.hide()
         self._build()
+        self.smd.restore(smd_entry)
         if unfinished:
             self.resistor.set_reverse(unfinished)
 

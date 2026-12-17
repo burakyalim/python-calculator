@@ -41,7 +41,7 @@ def main():
         with TemporaryDirectory() as folder:
             window = Window(Path(folder))
             window.show()
-            passed = window.languages.currentData() == "en" and window.pages.count() == 9
+            passed = window.languages.currentData() == "en" and window.pages.count() == 10
             for code in LANGUAGES:
                 window.switch_language(code)
                 app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
@@ -49,6 +49,14 @@ def main():
                 for page in range(window.pages.count()):
                     window.select(page)
                     app.processEvents()
+                smd = window.smd
+                smd.direction.button(0).click()
+                smd.code.setText("01C")
+                passed &= smd.ohms == 10000
+                smd.direction.button(1).click()
+                smd.format_box.setCurrentIndex(smd.format_box.findData("3"))
+                passed &= smd.marking == "103"
+                smd.direction.button(0).click()
                 bands = window.resistor
                 for count in (3, 5, 6, 4):
                     bands.counts.button(count).click()

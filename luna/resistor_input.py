@@ -1,24 +1,16 @@
 """Value-to-band controls with exact, unit-aware input and localized output."""
 import re
-from decimal import Decimal
 
 from PySide6.QtCore import QSignalBlocker, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QFrame, QGridLayout, QLineEdit, QSizePolicy, QWidget,
 )
 
-from .i18n import decimal_mark, normalize_digits, tr
+from .i18n import decimal_mark, tr
+from .resistance import NUMBER, UNITS, WITH_UNIT, canonical, parse_ohms
 from .resistor import TEMPCO, TOLERANCES, encode
 from .resistor_diagram import COLORS
 from .ui import button, column, label, row
-
-UNITS = {"mΩ": -3, "Ω": 0, "kΩ": 3, "MΩ": 6, "GΩ": 9}
-_NUMBER = r"\+?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)"
-_WITH_UNIT = re.compile(rf"({_NUMBER})\s*([mkKMG]?)(?:Ω|Ω|[Oo][Hh][Mm][Ss]?)")
-
-
-def _canonical(text):
-    return normalize_digits(text.strip()).replace(",", ".").replace("\u202f", "")
 
 
 def _percent(value):
@@ -160,7 +152,7 @@ class ReverseInput(QWidget):
 
     def _amount_changed(self):
         # Split pasted quantities, e.g. "4,7 kΩ", into the number and unit fields.
-        match = _WITH_UNIT.fullmatch(_canonical(self.amount.text()))
+        match = WITH_UNIT.fullmatch(canonical(self.amount.text()))
         if match:
             number, prefix = match.groups()
             with QSignalBlocker(self.amount), QSignalBlocker(self.unit):
@@ -179,7 +171,7 @@ class ReverseInput(QWidget):
     def accepts(data):
         """Check values restored from an earlier session before touching the controls."""
         return (isinstance(data, dict) and isinstance(data.get("value"), str)
-                and len(data["value"]) <= 128 and re.fullmatch(_NUMBER, data["value"])
+                and len(data["value"]) <= 128 and re.fullmatch(NUMBER, data["value"])
                 and isinstance(data.get("unit"), str) and data["unit"] in UNITS
                 and type(data.get("count")) is int and data["count"] in (0, 3, 4, 5, 6)
                 and data.get("tolerance") in ["20", *map(str, TOLERANCES.values())]
@@ -198,7 +190,7 @@ class ReverseInput(QWidget):
         self._update()
 
     def snapshot(self):
-        return {"value": _canonical(self.amount.text()), "unit": self.unit.currentText(),
+        return {"value": canonical(self.amount.text()), "unit": self.unit.currentText(),
                 "tolerance": self.tolerance.currentData(), "count": self.count.currentData(),
                 "tempco": self.tempco.currentData()}
 
@@ -208,11 +200,8 @@ class ReverseInput(QWidget):
         text = data["value"]
         if not text:
             return (), tr("Direnç değerini girin."), None
-        if not re.fullmatch(_NUMBER, text) or Decimal(text) <= 0:
+        if not re.fullmatch(NUMBER, text) or not (ohms := parse_ohms(text, data["unit"])):
             return (), tr("Sıfırdan büyük bir sayı girin."), None
-        # Move the decimal point exactly even for more than 28 input digits.
-        sign, digits, exponent = Decimal(text).as_tuple()
-        ohms = Decimal((sign, digits, exponent + UNITS[data["unit"]]))
         size = data["count"] or None
         coefficient = data["tempco"] if size == 6 else None
         try:

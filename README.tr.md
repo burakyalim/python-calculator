@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Luna Calculator</h1>
-<p align="center">v1.3.0 · Bilimsel hesap makinesi ve elektronik araçları · 10 dil · Çevrimdışı</p>
+<p align="center">v1.4.0 · Bilimsel hesap makinesi ve elektronik araçları · 10 dil · Çevrimdışı</p>
 
 <p align="center">
   <a href="https://github.com/burakyalim/python-calculator/releases/latest/download/Luna.Calculator.exe"><img src="assets/indir-windows.svg" width="300" height="52" alt="Luna Calculator’ı Windows x64 için indir (.exe)"></a>
@@ -15,13 +15,32 @@
 
 ## Proje hakkında
 
-Luna Calculator, öğrencilerin ve mühendislerin devre hesapları yaparken, ölçüm alırken ve sonuçları kaydederken kullandığı dokuz aracı tek pencerede toplar. İnternet bağlantısı olmadan çalışır, notlarınızı ve işlem geçmişinizi bilgisayarınızda saklar, dil tercihinizi hatırlar.
+Luna Calculator, öğrencilerin ve mühendislerin devre hesapları yaparken, ölçüm alırken ve sonuçları kaydederken kullandığı on aracı tek pencerede toplar. İnternet bağlantısı olmadan çalışır, notlarınızı ve işlem geçmişinizi bilgisayarınızda saklar, dil tercihinizi hatırlar.
 
 Elektronik bölümünde devrenizin değerlerini girin ve sonuçları şemayla birlikte inceleyin. Kronometreyi başlatıp ölçümünüzü yapın ve sonucu Not Defteri’ne yazın. Araçlar arasında geçiş yaparken kronometre çalışmaya devam eder. Elektronik bölümüne döndüğünüzde girdiğiniz değerler yerinde kalır.
 
 ![Bilimsel hesap makinesi, tuş takımı ve işlem geçmişi](assets/turkish.png)
 
-## v1.3.0 ile gelen yenilik · Direnç değerinden renk koduna
+## v1.4.0 ile gelen yenilik · SMD direnç kodları
+
+`Ctrl+0` ile **SMD direnç** aracını açın. **Koddan değere** sekmesine direncin üzerinde yazan kodu girin. Örneğin `103` kodunda ilk iki rakam 10 sayısını, son rakam ise 10³ çarpanını verir. Sonuç **10 kΩ** olur. Aynı direncin farklı biçimlerde nasıl gösterildiğini görmek için eşdeğer kodlardan birine tıklayın.
+
+![103 kodlu SMD direncin 10 kΩ değeri ve eşdeğer 1002 ve 01C kodları](assets/smd-tr.png)
+
+[**Değerden koda**](assets/smd-reverse-tr.png) sekmesine `47,5 kΩ` yapıştırın veya sayıyı girip birimi seçin. **EIA-96** biçimini seçtiğinizde çizimde `66C` kodu görünür. **Kodu kopyala** düğmesiyle bu kodu panoya alın. **Otomatik** mod sırasıyla 3 haneli, 4 haneli ve EIA-96 biçimlerini dener. Değeri tam olarak gösteremeyen biçimlerde çizgi görünür. Luna girdiğiniz değeri yuvarlamaz.
+
+| Direnç | 3 haneli | 4 haneli | EIA-96 |
+| --- | --- | --- | --- |
+| 0 Ω | `000` | `0000` | — |
+| 4,7 Ω | `4R7` | `4R70` | — |
+| 10 kΩ | `103` | `1002` | `01C` |
+| 47,5 kΩ | — | `4752` | `66C` |
+
+Ondalık ayırıcı olarak virgül veya nokta kullanabilirsiniz. Sayıları binlik ayırıcı olmadan girin. `4R7` kodunda `R` ondalık ayırıcıdır. İki rakamdan sonra gelen `R`, `S` ve `H` harflerini Luna sırasıyla ×0,01, ×0,1 ve ×10 olarak yorumlar. [Çarpanlar üreticiye göre değişebildiği](https://www.ttelectronics.com/TTElectronics/media/ProductFiles/Application-Note/TN004-Methods-for-Marking-Values-on-Resistors.pdf#page=2) için bu kodlarda uyarı görürsünüz. Sonucu üreticinin teknik belgesinden doğrulayın.
+
+## Direnç renk bantları
+
+### Direnç değerinden renk koduna
 
 `Ctrl+9` ile **Direnç renkleri** aracını açıp **Değerden renge** sekmesini seçin. Direnç değerini girin, birimi ve toleransı seçin. Numaralandırılmış bantları çizimde soldan sağa okuyabilirsiniz. Dilerseniz `47,5 kΩ` gibi bir değeri birimiyle birlikte yapıştırın.
 
@@ -64,6 +83,7 @@ Elektronik bölümünde devrenizin değerlerini girin ve sonuçları şemayla bi
 | `Ctrl+7` | Dünya saati | 72 şehir, analog ve dijital saatler, yerel saat farkı ve yaz saati desteği |
 | `Ctrl+8` | Not defteri | Otomatik kayıt, arama, birden çok not, metin içe ve dışa aktarma |
 | `Ctrl+9` | Direnç renkleri | Değerden renge ve renkten değere dönüşüm, etkileşimli çizim, tolerans aralığı ve sıcaklık katsayısı |
+| `Ctrl+0` | SMD direnç | Koddan direnç değerini ve değerden 3 haneli, 4 haneli ve EIA-96 biçimindeki eşdeğer kodları bulma |
 
 <p align="center">
   <img width="49%" src="assets/electronics.png" alt="Ohm yasası ve güç hesabı">
@@ -101,7 +121,7 @@ Derleme tamamlanınca `dist\Luna Calculator.exe` dosyasını çift tıklayın. B
 
 ## Yerel kayıtlar
 
-Windows'ta notlar `%LOCALAPPDATA%\Luna Calculator\notes.json` dosyasında tutulur. Dil tercihi, işlem geçmişi, bellek, direnç renkleri ve değerleri, alarm ayarları ve şehirler aynı klasördeki `preferences.json` dosyasına kaydedilir. Dosyalar düz metindir. Luna Calculator bu verileri bir sunucuya göndermez.
+Windows'ta notlar `%LOCALAPPDATA%\Luna Calculator\notes.json` dosyasında tutulur. Dil tercihi, işlem geçmişi, bellek, direnç renkleri ve değerleri, SMD kodları, alarm ayarları ve şehirler aynı klasördeki `preferences.json` dosyasına kaydedilir. Dosyalar düz metindir. Luna Calculator bu verileri bir sunucuya göndermez.
 
 Eski Luma sürümünü kullandıysanız, yeni uygulama ilk açılışta eski klasördeki notlarınızı ve ayarlarınızı kopyalar. Özgün dosyalar yerinde kalır.
 
@@ -112,4 +132,4 @@ Eski Luma sürümünü kullandıysanız, yeni uygulama ilk açılışta eski kla
 .\.venv\Scripts\python.exe main.py --self-test
 ```
 
-İlk komut matematik, birim dönüşümü, devre hesapları, zaman araçları ve arayüz testlerini çalıştırır. İkinci komut geçici bir veri klasörüyle dokuz sayfayı on dilde açar, iki yönlü direnç dönüşümünü ve örnek bir işlemi doğrular.
+İlk komut matematik, birim dönüşümü, devre hesapları, zaman araçları ve arayüz testlerini çalıştırır. İkinci komut geçici bir veri klasörüyle on sayfayı on dilde açar. SMD kodları ve renk bantları için her iki yöndeki dönüşümleri ve örnek bir hesaplamayı doğrular.
