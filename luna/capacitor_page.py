@@ -1,32 +1,18 @@
 """Live conversion between SMD capacitor codes and capacitance values."""
 import re
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QComboBox, QGridLayout, QSizePolicy
-
 from . import capacitor
 from .capacitor_diagram import CapacitorDiagram
 from .i18n import normalize_digits, tr
-from .marking_page import LTR, MarkingPage
-from .quantity import NUMBER, canonical, number, parse_scaled
-from .ui import label, row
+from .marking_page import TolerancedMarkingPage
+from .quantity import NUMBER, canonical, parse_scaled
 
 UNITS = {"pF": 0, "nF": 3, "µF": 6, "mF": 9, "F": 12}
 
 
-def _in_unit(pf, unit):
-    return f"{number(pf.scaleb(-UNITS[unit]))} {unit}"
-
-
-def _unit(pf):
-    return "µF" if pf >= 1_000_000 else "nF" if pf >= 1000 else "pF"
-
-
-def _percent(letter):
-    return "±" + tr("%{number}", number=capacitor.TOLERANCES[letter])
-
-
-class CapacitorPage(MarkingPage):
+class CapacitorPage(TolerancedMarkingPage):
+    tolerances = capacitor.TOLERANCES
+    range_label = "Kapasite aralığı"
     state_key = "capacitor"
     component = "SMD kapasitör"
     diagram_type = CapacitorDiagram
@@ -47,66 +33,12 @@ class CapacitorPage(MarkingPage):
         return "µF" if prefix in ("u", "μ") else prefix + "F"
 
     @staticmethod
-    def value_text(value):
-        return _in_unit(value, _unit(value))
-
-    def _format_fields(self, layout):
-        self.tolerance_title = label(tr("Tolerans"), "muted")
-        self.tolerance = QComboBox()
-        self.tolerance.setAccessibleName(self.tolerance_title.text())
-        self.tolerance_title.setBuddy(self.tolerance)
-        self.tolerance.addItem("—", "")
-        self.tolerance.setItemData(0, tr("Tolerans kodu yok"), Qt.ItemDataRole.ToolTipRole)
-        for letter in capacitor.TOLERANCES:
-            self.tolerance.addItem(f"{letter}   {_percent(letter)}", letter)
-        self.tolerance.currentIndexChanged.connect(self._refresh)
-        fields = QGridLayout()
-        fields.setHorizontalSpacing(8)
-        fields.setVerticalSpacing(5)
-        for i, (title, box) in enumerate(((self.format_title, self.format_box),
-                                         (self.tolerance_title, self.tolerance))):
-            box.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
-            fields.addWidget(title, 0, i)
-            fields.addWidget(box, 1, i)
-            fields.setColumnStretch(i, 1)
-        layout.addLayout(fields)
-
-    def _extra_results(self, layout):
-        line = row(gap=6)
-        self.margin = label("", "muted")
-        self.limits = label("", "accent")
-        self.limits.setLayoutDirection(LTR)
-        self.limits.setAccessibleName(tr("Kapasite aralığı"))
-        self.limits.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        line.addWidget(self.margin)
-        line.addStretch()
-        line.addWidget(self.limits)
-        layout.addLayout(line)
-        self.detected.setWordWrap(True)
-        self.detected.setStyleSheet("font-size:13px; color:#a5aebf;")
-        self.formula.setStyleSheet("font-size:14px;")
-
-    def _show_fields(self):
-        super()._show_fields()
-        self.tolerance_title.setVisible(self._reverse)
-        self.tolerance.setVisible(self._reverse)
-
-    def snapshot(self):
-        return {**super().snapshot(), "tolerance": self.tolerance.currentData()}
-
-    def _restore_extra(self, data):
-        tol = data.get("tolerance")
-        index = self.tolerance.findData(tol) if isinstance(tol, str) else 0
-        self.tolerance.setCurrentIndex(max(index, 0))
+    def display_unit(pf):
+        return "µF" if pf >= 1_000_000 else "nF" if pf >= 1000 else "pF"
 
     def _reverse_format(self):
         self.tolerance.setCurrentIndex(self.tolerance.findData(self.reading.tolerance))
         return "mlcc" if self.reading.kind == "mlcc" else "auto"
-
-    def _copy_value(self):
-        if self.reading.tolerance:
-            return f"{self.value.text()} {_percent(self.reading.tolerance)} ({self.limits.text()})"
-        return self.value.text()
 
     def _calculate(self):
         self.marking, self.quantity, self.reading, self._matches = "", None, None, {}
@@ -154,13 +86,6 @@ class CapacitorPage(MarkingPage):
         if reading and reading.kind == "mlcc":
             kind = "KEMET · MLCC"
         self.kind.setText(kind)
-        self.formula.setText("  =  ".join(_in_unit(reading.pf, u) for u in ("pF", "nF", "µF"))
+        self.formula.setText("  =  ".join(self.in_unit(reading.pf, u) for u in ("pF", "nF", "µF"))
                              if reading else "—")
-        if reading and reading.tolerance:
-            low, high = reading.limits
-            unit = _unit(reading.pf)
-            self.margin.setText(f"{tr('Tolerans')}   {reading.tolerance} · {_percent(reading.tolerance)}")
-            self.limits.setText(f"{_in_unit(low, unit)} – {_in_unit(high, unit)}")
-        else:
-            self.margin.setText(tr("Tolerans belirtilmedi") if reading else "—")
-            self.limits.clear()
+        self._show_tolerance()

@@ -15,6 +15,7 @@ from .calculator import CalculatorPage
 from .capacitor_page import CapacitorPage
 from .converter import ConverterPage
 from .electronics import ElectronicsPage
+from .inductor_page import InductorPage
 from .notes import NotesPage
 from .resistor_page import ResistorPage
 from .smd_page import SmdPage
@@ -36,6 +37,7 @@ NAV = (
     ("bands", "Direnç renkleri", "Direnç renk kodu"),
     ("smd", "SMD direnç", "SMD direnç kodu"),
     ("capacitor", "SMD kapasitör", "SMD kapasitör kodu"),
+    ("inductor", "SMD bobin", "SMD bobin kodu"),
 )
 
 
@@ -90,7 +92,7 @@ class Window(QMainWindow):
         layout.addWidget(sidebar)
         nav = column(sidebar, 2, 14)
         brand = row(gap=10)
-        brand.setContentsMargins(3, 6, 0, 12)
+        brand.setContentsMargins(3, 4, 0, 8)
         mark = label("")
         mark.setPixmap(icon("logo", size=39).pixmap(39, 39))
         brand.addWidget(mark)
@@ -105,19 +107,20 @@ class Window(QMainWindow):
         self.links = [None] * len(NAV)
         self.shortcuts = []
         # Keep component tools together without changing existing keyboard shortcuts.
-        for i in (0, 1, 2, 8, 9, 10, 3, 4, 5, 6, 7):
+        extra_keys = {"capacitor": "Ctrl+Shift+C", "inductor": "Ctrl+Shift+L"}
+        for i in (0, 1, 2, 8, 9, 10, 11, 3, 4, 5, 6, 7):
             glyph, title, _ = NAV[i]
             if i in (0, 3, 7):
-                nav.addSpacing(6)
+                nav.addSpacing(4)
                 nav.addWidget(label(tr({0: "HESAPLAMA", 3: "ZAMAN", 7: "ÇALIŞMA"}[i]), "section"))
                 nav.addSpacing(2)
             title = tr(title)
             b = button("  " + title, None, "nav")
-            b.setMinimumHeight(33)
+            b.setMinimumHeight(32)
             b.setCheckable(True)
             b.setIcon(icon(glyph))
             b.setIconSize(QSize(19, 19))
-            sequence = "Ctrl+Shift+C" if glyph == "capacitor" else f"Ctrl+{(i + 1) % 10}"
+            sequence = extra_keys.get(glyph, f"Ctrl+{(i + 1) % 10}")
             b.setToolTip(f"{title}   {sequence}")
             b.setAccessibleName(title)
             nav.addWidget(b)
@@ -171,9 +174,11 @@ class Window(QMainWindow):
         self.resistor = ResistorPage(self.state, self.save)
         self.smd = SmdPage(self.state)
         self.capacitor = CapacitorPage(self.state)
+        self.inductor = InductorPage(self.state)
+        self.marking_pages = (self.smd, self.capacitor, self.inductor)
         for page in (self.calc, ConverterPage(), ElectronicsPage(), self.timer,
-                     self.stopwatch, self.alarm, self.world, self.notes, self.resistor, self.smd,
-                     self.capacitor):
+                     self.stopwatch, self.alarm, self.world, self.notes, self.resistor,
+                     *self.marking_pages):
             self.pages.addWidget(page)
         area.addWidget(self.pages, 1)
         self.group.idClicked.connect(self.select)
@@ -199,8 +204,7 @@ class Window(QMainWindow):
             self.languages.setCurrentIndex(self.languages.findData(old))
             return
         index = self.pages.currentIndex()
-        smd_entry = self.smd.snapshot()
-        capacitor_entry = self.capacitor.snapshot()
+        marking_entries = [page.snapshot() for page in self.marking_pages]
         calc, conv, circuit = (self.pages.widget(i) for i in range(3))
         timer, stopwatch, alarm, notes = self.timer, self.stopwatch, self.alarm, self.notes
         unfinished = (self.resistor.reverse.snapshot()
@@ -208,8 +212,8 @@ class Window(QMainWindow):
         previous = self.takeCentralWidget()
         previous.hide()
         self._build()
-        self.smd.restore(smd_entry)
-        self.capacitor.restore(capacitor_entry)
+        for page, entry in zip(self.marking_pages, marking_entries):
+            page.restore(entry)
         if unfinished:
             self.resistor.set_reverse(unfinished)
 
@@ -269,8 +273,9 @@ class Window(QMainWindow):
             self.calc.edit.setFocus()
         if index == 6:
             self.world.tick()
-        if index == 10:
-            field = self.capacitor.code if self.capacitor.code.isVisible() else self.capacitor.amount
+        page = self.pages.currentWidget()
+        if page in self.marking_pages:
+            field = page.code if page.code.isVisible() else page.amount
             field.setFocus()
             field.selectAll()
 

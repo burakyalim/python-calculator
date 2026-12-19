@@ -12,6 +12,7 @@ MUTED = "#a1aabc"
 PATHS = {
     "smd": "M3 5h18v14H3zM7 5v14M17 5v14M10 10h4M10 14h4",
     "capacitor": "M2 12h7m6 0h7M9 4v16M15 4v16",
+    "inductor": "M1 14h2c0-7 4.5-7 4.5 0 0-7 4.5-7 4.5 0 0-7 4.5-7 4.5 0 0-7 4.5-7 4.5 0h2",
     "bands": "M1 12h4m14 0h4M7 7h10q2 0 2 2v6q0 2-2 2H7q-2 0-2-2V9q0-2 2-2zM9 7v10m6-10v10",
     "calc": "M7 2h10q3 0 3 3v14q0 3-3 3H7q-3 0-3-3V5q0-3 3-3zM8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 16.5h.1m3.9 0h.1m3.9 0h.1",
     "swap": "M3 7h17l-4-4M21 17H4l4 4",
@@ -127,7 +128,7 @@ QPushButton#primary:hover {background:#a7f6de;}
 QPushButton#primary:pressed {background:#6ecbad;}
 QPushButton#flat, QPushButton#nav {background:transparent; color:#b6becc;}
 QPushButton#flat {padding:5px 8px;}
-QPushButton#nav {padding:7px 8px; text-align:left; border-radius:10px; font-size:14px;}
+QPushButton#nav {padding:6px 8px; text-align:left; border-radius:9px; font-size:14px;}
 QPushButton#flat:hover, QPushButton#nav:hover {background:#292d35; color:#f8fafa;}
 QPushButton:checked, QPushButton#nav:checked, QPushButton#flat:checked {background:#25403b; color:#94f1d4; font-weight:600;}
 QPushButton:focus {border:1px solid #6f938c;}

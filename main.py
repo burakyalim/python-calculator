@@ -41,7 +41,7 @@ def main():
         with TemporaryDirectory() as folder:
             window = Window(Path(folder))
             window.show()
-            passed = window.languages.currentData() == "en" and window.pages.count() == 11
+            passed = window.languages.currentData() == "en" and window.pages.count() == 12
             for code in LANGUAGES:
                 window.switch_language(code)
                 app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
@@ -49,6 +49,18 @@ def main():
                 for page in range(window.pages.count()):
                     window.select(page)
                     app.processEvents()
+                coil = window.inductor
+                coil.direction.button(0).click()
+                coil.code.setText("4R7M")
+                passed &= coil.reading.limits == (3760, 5640)
+                coil.direction.button(1).click()
+                coil.tolerance.setCurrentIndex(0)
+                coil.amount.setText("1 mH")
+                passed &= coil.marking == "102"
+                coil.options["nh"].click()
+                passed &= coil.marking == "105"
+                coil.direction.button(0).click()
+                passed &= coil.quantity == 1_000_000
                 cap = window.capacitor
                 cap.direction.button(0).click()
                 cap.code.setText("104K")

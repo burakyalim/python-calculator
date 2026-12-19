@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
 )
 
 from .i18n import decimal_mark, tr
-from .quantity import canonical
+from .quantity import canonical, number
 from .ui import button, column, label, panel, row
 
 LTR = Qt.LayoutDirection.LeftToRight
@@ -302,3 +302,81 @@ class MarkingPage(QWidget):
             else:
                 data.pop("quantity")
             self.state[self.state_key] = data
+
+
+class TolerancedMarkingPage(MarkingPage):
+    """Common percentage selector, range display and clipboard text for L and C."""
+
+    def _percent(self, letter):
+        return "±" + tr("%{number}", number=self.tolerances[letter])
+
+    def in_unit(self, value, unit):
+        return f"{number(value.scaleb(-self.units[unit]))} {unit}"
+
+    def value_text(self, value):
+        return self.in_unit(value, self.display_unit(value))
+
+    def _format_fields(self, layout):
+        self.tolerance_title = label(tr("Tolerans"), "muted")
+        self.tolerance = QComboBox()
+        self.tolerance.setAccessibleName(self.tolerance_title.text())
+        self.tolerance_title.setBuddy(self.tolerance)
+        self.tolerance.addItem("—", "")
+        self.tolerance.setItemData(0, tr("Tolerans kodu yok"), Qt.ItemDataRole.ToolTipRole)
+        for letter in self.tolerances:
+            self.tolerance.addItem(f"{letter}   {self._percent(letter)}", letter)
+        self.tolerance.currentIndexChanged.connect(self._refresh)
+        fields = QGridLayout()
+        fields.setHorizontalSpacing(8)
+        fields.setVerticalSpacing(5)
+        for i, (title, box) in enumerate(((self.format_title, self.format_box),
+                                         (self.tolerance_title, self.tolerance))):
+            box.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+            fields.addWidget(title, 0, i)
+            fields.addWidget(box, 1, i)
+            fields.setColumnStretch(i, 1)
+        layout.addLayout(fields)
+
+    def _extra_results(self, layout):
+        line = row(gap=6)
+        self.margin = label("", "muted")
+        self.limits = label("", "accent")
+        self.limits.setLayoutDirection(LTR)
+        self.limits.setAccessibleName(tr(self.range_label))
+        self.limits.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        line.addWidget(self.margin)
+        line.addStretch()
+        line.addWidget(self.limits)
+        layout.addLayout(line)
+        self.detected.setWordWrap(True)
+        self.detected.setStyleSheet("font-size:13px; color:#a5aebf;")
+        self.formula.setStyleSheet("font-size:14px;")
+
+    def _show_fields(self):
+        super()._show_fields()
+        self.tolerance_title.setVisible(self._reverse)
+        self.tolerance.setVisible(self._reverse)
+
+    def snapshot(self):
+        return {**super().snapshot(), "tolerance": self.tolerance.currentData()}
+
+    def _restore_extra(self, data):
+        tol = data.get("tolerance")
+        index = self.tolerance.findData(tol) if isinstance(tol, str) else 0
+        self.tolerance.setCurrentIndex(max(index, 0))
+
+    def _copy_value(self):
+        if self.reading.tolerance:
+            return f"{self.value.text()} {self._percent(self.reading.tolerance)} ({self.limits.text()})"
+        return self.value.text()
+
+    def _show_tolerance(self):
+        reading = self.reading
+        if reading and reading.tolerance:
+            low, high = reading.limits
+            unit = self.display_unit(self.quantity)
+            self.margin.setText(f"{tr('Tolerans')}   {reading.tolerance} · {self._percent(reading.tolerance)}")
+            self.limits.setText(f"{self.in_unit(low, unit)} – {self.in_unit(high, unit)}")
+        else:
+            self.margin.setText(tr("Tolerans belirtilmedi") if reading else "—")
+            self.limits.clear()

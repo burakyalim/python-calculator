@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Luna Calculator</h1>
-<p align="center">v1.5.0 · Bilimsel hesap makinesi ve elektronik araçları · 10 dil · Çevrimdışı</p>
+<p align="center">v1.6.0 · Bilimsel hesap makinesi ve elektronik araçları · 10 dil · Çevrimdışı</p>
 
 <p align="center">
   <a href="https://github.com/burakyalim/python-calculator/releases/latest/download/Luna.Calculator.exe"><img src="assets/indir-windows.svg" width="300" height="52" alt="Luna Calculator’ı Windows x64 için indir (.exe)"></a>
@@ -15,13 +15,33 @@
 
 ## Proje hakkında
 
-Luna Calculator, öğrencilerin ve mühendislerin devre hesapları yaparken, ölçüm alırken ve sonuçları kaydederken kullandığı on bir aracı tek pencerede toplar. İnternet bağlantısı olmadan çalışır, notlarınızı ve işlem geçmişinizi bilgisayarınızda saklar, dil tercihinizi hatırlar.
+Luna Calculator, öğrencilerin ve mühendislerin devre hesapları yaparken, ölçüm alırken ve sonuçları kaydederken kullandığı on iki aracı tek pencerede toplar. İnternet bağlantısı olmadan çalışır, notlarınızı ve işlem geçmişinizi bilgisayarınızda saklar, dil tercihinizi hatırlar.
 
 Elektronik bölümünde devrenizin değerlerini girin ve sonuçları şemayla birlikte inceleyin. Kronometreyi başlatıp ölçümünüzü yapın ve sonucu Not Defteri’ne yazın. Araçlar arasında geçiş yaparken kronometre çalışmaya devam eder. Elektronik bölümüne döndüğünüzde girdiğiniz değerler yerinde kalır.
 
 ![Bilimsel hesap makinesi, tuş takımı ve işlem geçmişi](assets/turkish.png)
 
-## v1.5.0 ile gelen yenilik · SMD kapasitör kodları
+## v1.6.0 ile gelen yenilik · SMD bobin kodları
+
+`Ctrl+Shift+L` ile **SMD bobin** aracını açın. **Kod → Endüktans** sekmesine `4R7M` girin. R harfi µH cinsinden ondalık ayırıcıyı, M ise ±%20 toleransı belirtir. Luna **4,7 µH** değerini, **3,76–5,64 µH** aralığını ve nH ile mH karşılıklarını gösterir.
+
+![4R7M kodlu SMD bobinin 4,7 µH değerini ve tolerans aralığını gösteren hesaplayıcı](assets/inductor-tr.png)
+
+[**Endüktans → Kod**](assets/inductor-reverse-tr.png) sekmesine `1 mH` yapıştırın veya sayıyı girip nH, µH, mH ya da H birimini seçin. Tolerans alanını boş bıraktığınızda **Otomatik** mod `102` kodunu verir. **Kodu kopyala** düğmesiyle sonucu panoya aktarın. `4,7 uH` biçiminde de değer yapıştırabilirsiniz. Bir biçim değeri tam olarak gösteremiyorsa o seçenekte çizgi görünür.
+
+| Endüktans | IEC 61605 | 3 rakam · nH |
+| --- | --- | --- |
+| 4,7 nH | `4N7` | — |
+| 470 nH | `R47` | `471` |
+| 4,7 µH | `4R7` | `472` |
+| 10 µH | `100` | `103` |
+| 1 mH | `102` | `105` |
+
+**Yalnızca rakamlardan oluşan kodlarda birimi kontrol edin.** Varsayılan olarak [TDK’nin de kullandığı µH gösteriminde](https://product.tdk.com/en/contact/faq/inductors-0032.html) `101` kodu **100 µH** verir. Üretici [Coilcraft XEL5020 serisinde](https://www.coilcraft.com/getmedia/5505eaf5-0c9e-4205-826a-cb85c1c811fe/xel5020.pdf#page=1) olduğu gibi nH kullanıyorsa **Kod birimi** alanında **nH** seçin. Aynı kod bu durumda **100 nH** verir.
+
+[IEC işaretleme tablosunda](https://cdn.standards.iteh.ai/samples/18109/6b4ff1e3639e4337bc73910f4c378e6f/IEC-62674-1-2012.pdf#page=10) N harfi nH, R harfi µH birimini gösterir. İsteğe bağlı dördüncü karakter yüzde toleransı belirtir. Luna F, G, H, J, K, L, M ve N harflerini destekler. Tolerans harfi yoksa uygulama bir tolerans değeri varsaymaz.
+
+## SMD kapasitör kodları
 
 `Ctrl+Shift+C` ile **SMD kapasitör** aracını açın. **Koddan kapasiteye** sekmesine `104K` yazın. `104` kodu **100 nF**, K harfi ise **±%10** tolerans anlamına gelir. Kapasitans aralığı **90–110 nF** olur. Ekranda pF, nF ve µF karşılıklarını birlikte görebilirsiniz. **Sonucu kopyala** düğmesi değeri, varsa toleransı ve aralığı panoya aktarır.
 
@@ -104,6 +124,7 @@ Ondalık ayırıcı olarak virgül veya nokta kullanabilirsiniz. Sayıları binl
 | `Ctrl+9` | Direnç renkleri | Değerden renge ve renkten değere dönüşüm, etkileşimli çizim, tolerans aralığı ve sıcaklık katsayısı |
 | `Ctrl+0` | SMD direnç | Koddan direnç değerini ve değerden 3 haneli, 4 haneli ve EIA-96 biçimindeki eşdeğer kodları bulma |
 | `Ctrl+Shift+C` | SMD kapasitör | Kod ve kapasitans arasında çift yönlü dönüşüm, birim karşılaştırması ve tolerans aralığı |
+| `Ctrl+Shift+L` | SMD bobin | Kod ve endüktans arasında çift yönlü dönüşüm, sayısal kod birimi seçimi ve tolerans aralığı |
 
 <p align="center">
   <img width="49%" src="assets/electronics.png" alt="Ohm yasası ve güç hesabı">
@@ -141,7 +162,7 @@ Derleme tamamlanınca `dist\Luna Calculator.exe` dosyasını çift tıklayın. B
 
 ## Yerel kayıtlar
 
-Windows'ta notlar `%LOCALAPPDATA%\Luna Calculator\notes.json` dosyasında tutulur. Dil tercihi, işlem geçmişi, bellek, direnç renkleri ve değerleri, SMD direnç ve kapasitör ayarları, alarm ayarları ve şehirler aynı klasördeki `preferences.json` dosyasına kaydedilir. Dosyalar düz metindir. Luna Calculator bu verileri bir sunucuya göndermez.
+Windows'ta notlar `%LOCALAPPDATA%\Luna Calculator\notes.json` dosyasında tutulur. Dil tercihi, işlem geçmişi, bellek, direnç renkleri ve değerleri, SMD direnç, kapasitör ve bobin ayarları, alarm ayarları ve şehirler aynı klasördeki `preferences.json` dosyasına kaydedilir. Dosyalar düz metindir. Luna Calculator bu verileri bir sunucuya göndermez.
 
 Eski Luma sürümünü kullandıysanız, yeni uygulama ilk açılışta eski klasördeki notlarınızı ve ayarlarınızı kopyalar. Özgün dosyalar yerinde kalır.
 
@@ -152,4 +173,4 @@ Eski Luma sürümünü kullandıysanız, yeni uygulama ilk açılışta eski kla
 .\.venv\Scripts\python.exe main.py --self-test
 ```
 
-İlk komut matematik, birim dönüşümü, devre hesapları, zaman araçları ve arayüz testlerini çalıştırır. İkinci komut geçici bir veri klasörüyle on bir sayfayı on dilde açar. SMD kapasitör kodları, SMD direnç kodları ve renk bantları için her iki yöndeki dönüşümleri ve örnek bir hesaplamayı doğrular.
+İlk komut matematik, birim dönüşümü, devre hesapları, zaman araçları ve arayüz testlerini çalıştırır. İkinci komut geçici bir veri klasörüyle on iki sayfayı on dilde açar. SMD bobin, kapasitör ve direnç kodları ile direnç renk bantları için her iki yöndeki dönüşümleri ve örnek bir hesaplamayı doğrular.

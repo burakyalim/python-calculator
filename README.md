@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Luna Calculator</h1>
-<p align="center">v1.5.0 · Scientific calculator and electronics tools · 10 languages · Offline</p>
+<p align="center">v1.6.0 · Scientific calculator and electronics tools · 10 languages · Offline</p>
 
 <p align="center">
   <a href="https://github.com/burakyalim/python-calculator/releases/latest/download/Luna.Calculator.exe"><img src="assets/download-windows.svg" width="300" height="52" alt="Download Luna Calculator for Windows x64 (.exe)"></a>
@@ -15,13 +15,33 @@
 
 ## About Luna Calculator
 
-Luna Calculator brings eleven tools into one desktop window for students, engineers and anyone working with measurements. It runs offline, keeps your notes and calculations on your computer, and remembers your preferred language.
+Luna Calculator brings twelve tools into one desktop window for students, engineers and anyone working with measurements. It runs offline, keeps your notes and calculations on your computer, and remembers your preferred language.
 
 Use the scientific calculator to check a formula, convert a measurement or work through a circuit with a live diagram. Start the stopwatch and record a measurement in Notebook. When you return, the stopwatch is still running and your circuit values are still there.
 
 ![Scientific calculator with a live result and recent calculations](assets/calculator.png)
 
-## New in v1.5.0 · SMD capacitor codes
+## New in v1.6.0 · SMD inductor codes
+
+Press `Ctrl+Shift+L` to open **SMD inductor**. In **Code to value**, enter `4R7M`. The R marks a decimal point in µH and M specifies ±20% tolerance. Luna displays **4.7 µH**, the range **3.76–5.64 µH** and the equivalent values in nH and mH.
+
+![Luna Calculator decoding 4R7M on an SMD inductor, with a live tolerance range](assets/inductor.png)
+
+In [**Value to code**](assets/inductor-reverse.png), paste `1 mH` or enter the number and select nH, µH, mH or H. With tolerance unset, **Auto** gives `102`. Select **Copy code** to use it elsewhere. You can also paste `4.7 uH`. A dash means that the selected format cannot express the exact value.
+
+| Inductance | IEC 61605 | 3 digits · nH |
+| --- | --- | --- |
+| 4.7 nH | `4N7` | — |
+| 470 nH | `R47` | `471` |
+| 4.7 µH | `4R7` | `472` |
+| 10 µH | `100` | `103` |
+| 1 mH | `102` | `105` |
+
+**Check the code unit for all-digit markings.** The default [µH convention used by TDK](https://product.tdk.com/en/contact/faq/inductors-0032.html) reads `101` as **100 µH**. If the datasheet uses nH, as in the [Coilcraft XEL5020 series](https://www.coilcraft.com/getmedia/5505eaf5-0c9e-4205-826a-cb85c1c811fe/xel5020.pdf#page=1), select **nH** under **Code unit**. The same digits then give **100 nH**.
+
+The [IEC digit and letter convention](https://cdn.standards.iteh.ai/samples/18109/6b4ff1e3639e4337bc73910f4c378e6f/IEC-62674-1-2012.pdf#page=10) uses N for nH and R for µH. An optional fourth character specifies the percentage tolerance. Luna supports F, G, H, J, K, L, M and N. Without a suffix, the tolerance stays unspecified.
+
+## SMD capacitor codes
 
 Open **SMD capacitor** with `Ctrl+Shift+C`. In **Code to value**, enter `104K`. The code gives **100 nF** and the letter K specifies **±10%**, so the capacitance range is **90–110 nF**. Luna shows the same value in pF, nF and µF. **Copy result** copies the value and any stated tolerance and limits.
 
@@ -106,6 +126,7 @@ Mandarin Chinese uses simplified characters. Portuguese uses Brazilian conventio
 | `Ctrl+9` | Resistor bands | Convert values to colors and colors to values, with a live diagram, tolerance limits and temperature coefficient |
 | `Ctrl+0` | SMD resistor | Read a marking or find exact 3-digit, 4-digit and EIA-96 codes for a resistance |
 | `Ctrl+Shift+C` | SMD capacitor | Convert capacitor codes and values in both directions, compare units and calculate tolerance limits |
+| `Ctrl+Shift+L` | SMD inductor | Convert inductance and SMD codes in both directions, select the numeric code unit and check tolerance limits |
 
 <p align="center">
   <img width="49%" src="assets/electronics.png" alt="Ohm’s law and power calculations">
@@ -143,7 +164,7 @@ Open `dist\Luna Calculator.exe` to run the packaged app. It includes the Python 
 
 ## Local data
 
-On Windows, the app stores notes in `%LOCALAPPDATA%\Luna Calculator\notes.json`. Language, history, memory, resistor colors and values, SMD resistor and capacitor settings, alarms and cities are stored in `preferences.json` in the same folder. Both files are plain text and stay on your computer.
+On Windows, the app stores notes in `%LOCALAPPDATA%\Luna Calculator\notes.json`. Language, history, memory, resistor colors and values, SMD resistor, capacitor and inductor settings, alarms and cities are stored in `preferences.json` in the same folder. Both files are plain text and stay on your computer.
 
 Upgrading from Luma? Luna Calculator copies the previous app’s notes and preferences on first launch and leaves the originals in place.
 
@@ -154,4 +175,4 @@ Upgrading from Luma? Luna Calculator copies the previous app’s notes and prefe
 .\.venv\Scripts\python.exe main.py --self-test
 ```
 
-The test suite covers calculations, conversions, electronics, clocks, language changes and data migration. The self-test opens all eleven pages in each language and checks both directions for SMD capacitor codes, SMD resistor codes and color bands, plus a sample calculation in a temporary data folder. The executable accepts the same `--self-test` flag.
+The test suite covers calculations, conversions, electronics, clocks, language changes and data migration. The self-test opens all twelve pages in each language and checks both directions for SMD inductor, capacitor and resistor codes and resistor color bands, plus a sample calculation in a temporary data folder. The executable accepts the same `--self-test` flag.
