@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Luna Calculator</h1>
-<p align="center">v1.6.0 · Bilimsel hesap makinesi ve elektronik araçları · 10 dil · Çevrimdışı</p>
+<p align="center">v1.7.0 · Bilimsel hesap makinesi ve elektronik araçları · 10 dil · Çevrimdışı</p>
 
 <p align="center">
   <a href="https://github.com/burakyalim/python-calculator/releases/latest/download/Luna.Calculator.exe"><img src="assets/indir-windows.svg" width="300" height="52" alt="Luna Calculator’ı Windows x64 için indir (.exe)"></a>
@@ -15,13 +15,31 @@
 
 ## Proje hakkında
 
-Luna Calculator, öğrencilerin ve mühendislerin devre hesapları yaparken, ölçüm alırken ve sonuçları kaydederken kullandığı on iki aracı tek pencerede toplar. İnternet bağlantısı olmadan çalışır, notlarınızı ve işlem geçmişinizi bilgisayarınızda saklar, dil tercihinizi hatırlar.
+Luna Calculator, öğrencilerin ve mühendislerin devre hesapları yaparken, ölçüm alırken ve sonuçları kaydederken kullandığı on üç aracı tek pencerede toplar. İnternet bağlantısı olmadan çalışır, notlarınızı ve işlem geçmişinizi bilgisayarınızda saklar, dil tercihinizi hatırlar.
 
 Elektronik bölümünde devrenizin değerlerini girin ve sonuçları şemayla birlikte inceleyin. Kronometreyi başlatıp ölçümünüzü yapın ve sonucu Not Defteri’ne yazın. Araçlar arasında geçiş yaparken kronometre çalışmaya devam eder. Elektronik bölümüne döndüğünüzde girdiğiniz değerler yerinde kalır.
 
 ![Bilimsel hesap makinesi, tuş takımı ve işlem geçmişi](assets/turkish.png)
 
-## v1.6.0 ile gelen yenilik · SMD bobin kodları
+## v1.7.0 ile gelen yenilik · Bobin renk kodları
+
+`Ctrl+Shift+B` ile **Bobin renkleri** aracını açın. **Renk → Değer** sekmesinde gördüğünüz bant sayısını seçip renkleri soldan sağa girin. Çizimdeki bir banda tıklayarak rengini değiştirebilirsiniz. **Sarı → mor → siyah → gümüş** dizilimi **47 µH ±%10** verir. İlk iki bant 47 sayısını oluşturur. Siyah bant 1 ile çarpmayı, gümüş bant toleransı belirtir. Endüktans aralığı **42,3–51,7 µH** olur.
+
+![Sarı, mor, siyah ve gümüş bantlı bobinin 47 µH değeri ve ±%10 tolerans aralığı](assets/coil-tr.png)
+
+[**Değer → Renk**](assets/coil-reverse-tr.png) sekmesine `4,7 µH` yapıştırın ve **±%5** toleransı seçin. Renk sırası **sarı → mor → altın → altın** olur. İlk altın bant 0,1 çarpanını, ikinci altın bant toleransı gösterir. **Renkleri kopyala** düğmesiyle renk adlarını sırasıyla panoya aktarabilir veya ilk sekmeye dönüp bantları düzenleyebilirsiniz.
+
+| Soldan sağa bantlar | Endüktans | Tolerans |
+| --- | --- | --- |
+| Sarı · Mor · Gri · Kırmızı | 4,7 nH | ±%2 |
+| Sarı · Mor · Altın · Altın | 4,7 µH | ±%5 |
+| Sarı · Mor · Siyah · Gümüş | 47 µH | ±%10 |
+| Kahverengi · Siyah · Kırmızı | 1 mH | ±%20 |
+
+- Değeri nH, µH, mH veya H cinsinden girin. `uH` ile yazılmış değerleri de yapıştırabilirsiniz. Luna iki anlamlı rakam kullanır ve yuvarlama gerektiren değerlerde uyarı gösterir.
+- Hesaplamada [IEC 61605:2016, Tablo 1](https://cdn.standards.iteh.ai/samples/23059/cc6ac4c85f4a4981a4409dbc8529f3ed/IEC-61605-2016.pdf#page=8) esas alınır. Çarpan µH cinsinden uygulanır. Dördüncü bant ±%1 için kahverengi, ±%2 için kırmızı, ±%5 için altın, ±%10 için gümüştür. ±%20 toleransta dördüncü bant yoktur. Beş bantlı askerî tipler gibi farklı işaretleme sistemleri için üreticinin teknik belgesine bakın.
+
+## SMD bobin kodları
 
 `Ctrl+Shift+L` ile **SMD bobin** aracını açın. **Kod → Endüktans** sekmesine `4R7M` girin. R harfi µH cinsinden ondalık ayırıcıyı, M ise ±%20 toleransı belirtir. Luna **4,7 µH** değerini, **3,76–5,64 µH** aralığını ve nH ile mH karşılıklarını gösterir.
 
@@ -125,6 +143,7 @@ Ondalık ayırıcı olarak virgül veya nokta kullanabilirsiniz. Sayıları binl
 | `Ctrl+0` | SMD direnç | Koddan direnç değerini ve değerden 3 haneli, 4 haneli ve EIA-96 biçimindeki eşdeğer kodları bulma |
 | `Ctrl+Shift+C` | SMD kapasitör | Kod ve kapasitans arasında çift yönlü dönüşüm, birim karşılaştırması ve tolerans aralığı |
 | `Ctrl+Shift+L` | SMD bobin | Kod ve endüktans arasında çift yönlü dönüşüm, sayısal kod birimi seçimi ve tolerans aralığı |
+| `Ctrl+Shift+B` | Bobin renkleri | Bantlardan endüktans ve tolerans hesaplama, değer ve toleranstan renk bantlarını oluşturma |
 
 <p align="center">
   <img width="49%" src="assets/electronics.png" alt="Ohm yasası ve güç hesabı">
@@ -162,7 +181,7 @@ Derleme tamamlanınca `dist\Luna Calculator.exe` dosyasını çift tıklayın. B
 
 ## Yerel kayıtlar
 
-Windows'ta notlar `%LOCALAPPDATA%\Luna Calculator\notes.json` dosyasında tutulur. Dil tercihi, işlem geçmişi, bellek, direnç renkleri ve değerleri, SMD direnç, kapasitör ve bobin ayarları, alarm ayarları ve şehirler aynı klasördeki `preferences.json` dosyasına kaydedilir. Dosyalar düz metindir. Luna Calculator bu verileri bir sunucuya göndermez.
+Windows'ta notlar `%LOCALAPPDATA%\Luna Calculator\notes.json` dosyasında tutulur. Dil tercihi, işlem geçmişi, bellek, direnç ve bobin bantları, SMD ayarları, alarm ayarları ve şehirler aynı klasördeki `preferences.json` dosyasına kaydedilir. Dosyalar düz metindir. Luna Calculator bu verileri bir sunucuya göndermez.
 
 Eski Luma sürümünü kullandıysanız, yeni uygulama ilk açılışta eski klasördeki notlarınızı ve ayarlarınızı kopyalar. Özgün dosyalar yerinde kalır.
 
@@ -173,4 +192,4 @@ Eski Luma sürümünü kullandıysanız, yeni uygulama ilk açılışta eski kla
 .\.venv\Scripts\python.exe main.py --self-test
 ```
 
-İlk komut matematik, birim dönüşümü, devre hesapları, zaman araçları ve arayüz testlerini çalıştırır. İkinci komut geçici bir veri klasörüyle on iki sayfayı on dilde açar. SMD bobin, kapasitör ve direnç kodları ile direnç renk bantları için her iki yöndeki dönüşümleri ve örnek bir hesaplamayı doğrular.
+İlk komut matematik, birim dönüşümü, devre hesapları, zaman araçları ve arayüz testlerini çalıştırır. İkinci komut geçici bir veri klasörüyle on üç sayfayı on dilde açar. SMD kodları ile direnç ve bobin renk bantları için her iki yöndeki dönüşümleri ve örnek bir hesaplamayı doğrular.

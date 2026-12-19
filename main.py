@@ -41,7 +41,7 @@ def main():
         with TemporaryDirectory() as folder:
             window = Window(Path(folder))
             window.show()
-            passed = window.languages.currentData() == "en" and window.pages.count() == 12
+            passed = window.languages.currentData() == "en" and window.pages.count() == 13
             for code in LANGUAGES:
                 window.switch_language(code)
                 app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
@@ -49,6 +49,19 @@ def main():
                 for page in range(window.pages.count()):
                     window.select(page)
                     app.processEvents()
+                axial = window.coil
+                axial.direction.button(0).click()
+                axial.counts.button(4).click()
+                axial.restore.click()
+                passed &= axial.reading.uh == 47 and axial.reading.tolerance == 10
+                axial.direction.button(1).click()
+                entry = axial.reverse
+                entry.amount.setText("4.7 µH")
+                entry.tolerance.setCurrentIndex(entry.tolerance.findData("5"))
+                passed &= axial.diagram.colors == ("yellow", "violet", "gold", "gold")
+                entry.tolerance.setCurrentIndex(entry.tolerance.findData("20"))
+                axial.direction.button(0).click()
+                passed &= axial.count == 3 and axial.reading.tolerance == 20
                 coil = window.inductor
                 coil.direction.button(0).click()
                 coil.code.setText("4R7M")

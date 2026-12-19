@@ -2,13 +2,11 @@
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
+
+from .band_values import DIGITS, positive_decimal
 
 
-DIGITS = {
-    "black": 0, "brown": 1, "red": 2, "orange": 3, "yellow": 4,
-    "green": 5, "blue": 6, "violet": 7, "gray": 8, "white": 9,
-}
 MULTIPLIERS = {
     **{color: Decimal(10 ** digit) for color, digit in DIGITS.items()},
     "gold": Decimal("0.1"), "silver": Decimal("0.01"), "pink": Decimal("0.001"),
@@ -91,32 +89,18 @@ def decode(colors: Iterable[str]) -> Resistance:
     return Resistance(ohms, tolerance, ohms - delta, ohms + delta, tempco)
 
 
-def _positive_decimal(value) -> Decimal:
-    if isinstance(value, bool) or not isinstance(value, (Decimal, int, float, str)):
-        raise ValueError("Expected a number.")
-    if isinstance(value, str) and "_" in value:
-        raise ValueError("Invalid decimal number.")
-    try:
-        number = Decimal(str(value) if isinstance(value, float) else value)
-    except InvalidOperation:
-        raise ValueError("Invalid decimal number.") from None
-    if not number.is_finite() or number <= 0:
-        raise ValueError("Expected a finite positive number.")
-    return number
-
-
 def encode(ohms, tolerance, count: int | None = None, tempco=None) -> tuple[str, ...]:
     """Encode an exact resistance, percent tolerance and optional TCR in ppm/K.
 
     Without a requested band count, choose the shortest exact representation.
     A 20% tolerance requires three bands. Only six-band codes have a TCR.
     """
-    value = _positive_decimal(ohms)
-    percent = _positive_decimal(tolerance)
+    value = positive_decimal(ohms)
+    percent = positive_decimal(tolerance)
     if percent != 20 and percent not in _TOLERANCE_COLORS:
         raise ValueError("Unsupported tolerance.")
     if tempco is not None:
-        tempco = _positive_decimal(tempco)
+        tempco = positive_decimal(tempco)
         if tempco not in _TEMPCO_COLORS:
             raise ValueError("Unsupported temperature coefficient.")
 

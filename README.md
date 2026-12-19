@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Luna Calculator</h1>
-<p align="center">v1.6.0 · Scientific calculator and electronics tools · 10 languages · Offline</p>
+<p align="center">v1.7.0 · Scientific calculator and electronics tools · 10 languages · Offline</p>
 
 <p align="center">
   <a href="https://github.com/burakyalim/python-calculator/releases/latest/download/Luna.Calculator.exe"><img src="assets/download-windows.svg" width="300" height="52" alt="Download Luna Calculator for Windows x64 (.exe)"></a>
@@ -15,13 +15,31 @@
 
 ## About Luna Calculator
 
-Luna Calculator brings twelve tools into one desktop window for students, engineers and anyone working with measurements. It runs offline, keeps your notes and calculations on your computer, and remembers your preferred language.
+Luna Calculator brings thirteen tools into one desktop window for students, engineers and anyone working with measurements. It runs offline, keeps your notes and calculations on your computer, and remembers your preferred language.
 
 Use the scientific calculator to check a formula, convert a measurement or work through a circuit with a live diagram. Start the stopwatch and record a measurement in Notebook. When you return, the stopwatch is still running and your circuit values are still there.
 
 ![Scientific calculator with a live result and recent calculations](assets/calculator.png)
 
-## New in v1.6.0 · SMD inductor codes
+## New in v1.7.0 · Inductor color bands
+
+Press `Ctrl+Shift+B` to open **Inductor bands**. In **Colors to value**, choose three or four visible bands and select each color from left to right. Click a band in the drawing to edit it. **Yellow → violet → black → silver** gives **47 µH ±10%**. The first two bands form 47, black multiplies by 1 and silver sets the tolerance. The range is **42.3–51.7 µH**.
+
+![Four-band axial inductor with the 47 µH calculation and ±10% tolerance limits](assets/coil.png)
+
+In [**Value to colors**](assets/coil-reverse.png), paste `4.7 µH` and select **±5%**. The result is **yellow → violet → gold → gold**. The first gold band multiplies by 0.1. The second gives the tolerance. Use **Copy colors** to copy the names in order, or switch back to edit the generated bands.
+
+| Bands from left to right | Inductance | Tolerance |
+| --- | --- | --- |
+| Yellow · Violet · Gray · Red | 4.7 nH | ±2% |
+| Yellow · Violet · Gold · Gold | 4.7 µH | ±5% |
+| Yellow · Violet · Black · Silver | 47 µH | ±10% |
+| Brown · Black · Red | 1 mH | ±20% |
+
+- Enter nH, µH, mH or H. You can also paste `uH`. Luna uses two significant digits and flags values that would require rounding.
+- This tool follows [IEC 61605:2016, Table 1](https://cdn.standards.iteh.ai/samples/23059/cc6ac4c85f4a4981a4409dbc8529f3ed/IEC-61605-2016.pdf#page=8). The multiplier applies to µH. The fourth band is brown for ±1%, red for ±2%, gold for ±5% or silver for ±10%. For ±20%, the fourth band is absent. Check the datasheet for other marking systems, including five-band military parts.
+
+## SMD inductor codes
 
 Press `Ctrl+Shift+L` to open **SMD inductor**. In **Code to value**, enter `4R7M`. The R marks a decimal point in µH and M specifies ±20% tolerance. Luna displays **4.7 µH**, the range **3.76–5.64 µH** and the equivalent values in nH and mH.
 
@@ -127,6 +145,7 @@ Mandarin Chinese uses simplified characters. Portuguese uses Brazilian conventio
 | `Ctrl+0` | SMD resistor | Read a marking or find exact 3-digit, 4-digit and EIA-96 codes for a resistance |
 | `Ctrl+Shift+C` | SMD capacitor | Convert capacitor codes and values in both directions, compare units and calculate tolerance limits |
 | `Ctrl+Shift+L` | SMD inductor | Convert inductance and SMD codes in both directions, select the numeric code unit and check tolerance limits |
+| `Ctrl+Shift+B` | Inductor bands | Read the inductance and tolerance from the bands or generate colors from a value and tolerance |
 
 <p align="center">
   <img width="49%" src="assets/electronics.png" alt="Ohm’s law and power calculations">
@@ -164,7 +183,7 @@ Open `dist\Luna Calculator.exe` to run the packaged app. It includes the Python 
 
 ## Local data
 
-On Windows, the app stores notes in `%LOCALAPPDATA%\Luna Calculator\notes.json`. Language, history, memory, resistor colors and values, SMD resistor, capacitor and inductor settings, alarms and cities are stored in `preferences.json` in the same folder. Both files are plain text and stay on your computer.
+On Windows, the app stores notes in `%LOCALAPPDATA%\Luna Calculator\notes.json`. Language, history, memory, resistor and inductor bands, SMD settings, alarms and cities are stored in `preferences.json` in the same folder. Both files are plain text and stay on your computer.
 
 Upgrading from Luma? Luna Calculator copies the previous app’s notes and preferences on first launch and leaves the originals in place.
 
@@ -175,4 +194,4 @@ Upgrading from Luma? Luna Calculator copies the previous app’s notes and prefe
 .\.venv\Scripts\python.exe main.py --self-test
 ```
 
-The test suite covers calculations, conversions, electronics, clocks, language changes and data migration. The self-test opens all twelve pages in each language and checks both directions for SMD inductor, capacitor and resistor codes and resistor color bands, plus a sample calculation in a temporary data folder. The executable accepts the same `--self-test` flag.
+The test suite covers calculations, conversions, electronics, clocks, language changes and data migration. The self-test opens all thirteen pages in each language and checks both directions for SMD codes and for resistor and inductor color bands, plus a sample calculation in a temporary data folder. The executable accepts the same `--self-test` flag.

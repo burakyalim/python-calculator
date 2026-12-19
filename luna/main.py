@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 from . import __version__
 from .calculator import CalculatorPage
 from .capacitor_page import CapacitorPage
+from .coil_page import CoilPage
 from .converter import ConverterPage
 from .electronics import ElectronicsPage
 from .inductor_page import InductorPage
@@ -38,6 +39,7 @@ NAV = (
     ("smd", "SMD direnç", "SMD direnç kodu"),
     ("capacitor", "SMD kapasitör", "SMD kapasitör kodu"),
     ("inductor", "SMD bobin", "SMD bobin kodu"),
+    ("coil", "Bobin renkleri", "Bobin renk kodu"),
 )
 
 
@@ -90,7 +92,7 @@ class Window(QMainWindow):
         sidebar.setObjectName("sidebar")
         sidebar.setFixedWidth(218)
         layout.addWidget(sidebar)
-        nav = column(sidebar, 2, 14)
+        nav = column(sidebar, 1, 14)
         brand = row(gap=10)
         brand.setContentsMargins(3, 4, 0, 8)
         mark = label("")
@@ -107,8 +109,8 @@ class Window(QMainWindow):
         self.links = [None] * len(NAV)
         self.shortcuts = []
         # Keep component tools together without changing existing keyboard shortcuts.
-        extra_keys = {"capacitor": "Ctrl+Shift+C", "inductor": "Ctrl+Shift+L"}
-        for i in (0, 1, 2, 8, 9, 10, 11, 3, 4, 5, 6, 7):
+        extra_keys = {"capacitor": "Ctrl+Shift+C", "inductor": "Ctrl+Shift+L", "coil": "Ctrl+Shift+B"}
+        for i in (0, 1, 2, 8, 12, 9, 10, 11, 3, 4, 5, 6, 7):
             glyph, title, _ = NAV[i]
             if i in (0, 3, 7):
                 nav.addSpacing(4)
@@ -172,13 +174,14 @@ class Window(QMainWindow):
         self.world = WorldPage(self.state, self.save)
         self.notes = NotesPage(self.path.parent)
         self.resistor = ResistorPage(self.state, self.save)
+        self.coil = CoilPage(self.state, self.save)
         self.smd = SmdPage(self.state)
         self.capacitor = CapacitorPage(self.state)
         self.inductor = InductorPage(self.state)
         self.marking_pages = (self.smd, self.capacitor, self.inductor)
         for page in (self.calc, ConverterPage(), ElectronicsPage(), self.timer,
                      self.stopwatch, self.alarm, self.world, self.notes, self.resistor,
-                     *self.marking_pages):
+                     *self.marking_pages, self.coil):
             self.pages.addWidget(page)
         area.addWidget(self.pages, 1)
         self.group.idClicked.connect(self.select)
@@ -207,15 +210,16 @@ class Window(QMainWindow):
         marking_entries = [page.snapshot() for page in self.marking_pages]
         calc, conv, circuit = (self.pages.widget(i) for i in range(3))
         timer, stopwatch, alarm, notes = self.timer, self.stopwatch, self.alarm, self.notes
-        unfinished = (self.resistor.reverse.snapshot()
-                      if self.resistor.direction.checkedId() == 1 and self.resistor.reading is None else None)
+        unfinished = {page.key: page.reverse.snapshot() for page in (self.resistor, self.coil)
+                      if page.direction.checkedId() == 1 and page.reading is None}
         previous = self.takeCentralWidget()
         previous.hide()
         self._build()
         for page, entry in zip(self.marking_pages, marking_entries):
             page.restore(entry)
-        if unfinished:
-            self.resistor.set_reverse(unfinished)
+        for page in (self.resistor, self.coil):
+            if page.key in unfinished:
+                page.set_reverse(unfinished[page.key])
 
         def number_text(text):
             return normalize_digits(text).replace(",", ".").replace(".", decimal_mark())
