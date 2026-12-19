@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Luna Calculator</h1>
-<p align="center">v1.4.0 · Bilimsel hesap makinesi ve elektronik araçları · 10 dil · Çevrimdışı</p>
+<p align="center">v1.5.0 · Bilimsel hesap makinesi ve elektronik araçları · 10 dil · Çevrimdışı</p>
 
 <p align="center">
   <a href="https://github.com/burakyalim/python-calculator/releases/latest/download/Luna.Calculator.exe"><img src="assets/indir-windows.svg" width="300" height="52" alt="Luna Calculator’ı Windows x64 için indir (.exe)"></a>
@@ -15,13 +15,32 @@
 
 ## Proje hakkında
 
-Luna Calculator, öğrencilerin ve mühendislerin devre hesapları yaparken, ölçüm alırken ve sonuçları kaydederken kullandığı on aracı tek pencerede toplar. İnternet bağlantısı olmadan çalışır, notlarınızı ve işlem geçmişinizi bilgisayarınızda saklar, dil tercihinizi hatırlar.
+Luna Calculator, öğrencilerin ve mühendislerin devre hesapları yaparken, ölçüm alırken ve sonuçları kaydederken kullandığı on bir aracı tek pencerede toplar. İnternet bağlantısı olmadan çalışır, notlarınızı ve işlem geçmişinizi bilgisayarınızda saklar, dil tercihinizi hatırlar.
 
 Elektronik bölümünde devrenizin değerlerini girin ve sonuçları şemayla birlikte inceleyin. Kronometreyi başlatıp ölçümünüzü yapın ve sonucu Not Defteri’ne yazın. Araçlar arasında geçiş yaparken kronometre çalışmaya devam eder. Elektronik bölümüne döndüğünüzde girdiğiniz değerler yerinde kalır.
 
 ![Bilimsel hesap makinesi, tuş takımı ve işlem geçmişi](assets/turkish.png)
 
-## v1.4.0 ile gelen yenilik · SMD direnç kodları
+## v1.5.0 ile gelen yenilik · SMD kapasitör kodları
+
+`Ctrl+Shift+C` ile **SMD kapasitör** aracını açın. **Koddan kapasiteye** sekmesine `104K` yazın. `104` kodu **100 nF**, K harfi ise **±%10** tolerans anlamına gelir. Kapasitans aralığı **90–110 nF** olur. Ekranda pF, nF ve µF karşılıklarını birlikte görebilirsiniz. **Sonucu kopyala** düğmesi değeri, varsa toleransı ve aralığı panoya aktarır.
+
+![104K kodlu SMD kapasitörün 100 nF nominal değeri ve 90–110 nF aralığı](assets/capacitor-tr.png)
+
+[**Kapasiteden koda**](assets/capacitor-reverse-tr.png) sekmesine `4,7 nF` yapıştırın veya sayıyı girip birimi seçin. Luna `472` ve kısa MLCC kodu `S3` seçeneklerini gösterir. Çizimde görmek istediğiniz koda tıklayıp **Kodu kopyala** düğmesini kullanın. pF, nF, µF, uF, mF ve F birimleriyle değer yapıştırabilirsiniz. Luna yalnızca değeri tam olarak karşılayan kodları önerir.
+
+| Kapasitans | Sayısal veya R kodu | KEMET MLCC |
+| --- | --- | --- |
+| 4,7 pF | `4R7` | `S0` |
+| 4,7 nF | `472` | `S3` |
+| 100 nF | `104` | `A5` |
+| 2,2 µF | `225` | `J6` |
+
+- **Sayısal kodlar** [üç haneli pF gösterimini](https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/catalog/mlcc_automotive_serial_en.pdf#page=4) kullanır. R harfi ondalık ayırıcıdır. Luna [son rakamı 8 ve 9 olan kodlarda](https://www.jameco.com/Jameco/conversion-calculators/capacitance-conversion-calculator.html) sırasıyla ×0,01 ve ×0,1 çarpanlarını kullanır. İsteğe bağlı F, G, J, K ve M harfleri sırasıyla ±%1, ±%2, ±%5, ±%10 ve ±%20 tolerans belirtir.
+- **Kısa MLCC kodları** [KEMET işaretleme tablosuna](https://content.kemet.com/datasheets/KEM_C1095_MIL-PRF-32535.pdf#page=11) göre okunur. Büyük ve küçük harfler farklı değerler verir. `A5` ve `KA5` 100 nF, `a5` ise 250 nF demektir. Bu biçim için toleransı **—** olarak bırakın. Luna belirtilmeyen toleransı tahmin etmez ve seçtiğiniz toleransı korur.
+- Farklı işaretleme sistemleri için üreticinin teknik belgesine bakın. İşaretsiz bir kapasitörün değerini kartın parça listesinden veya ölçümle belirleyebilirsiniz. Ekrandaki çizim kodu örnek olarak gösterir.
+
+## SMD direnç kodları
 
 `Ctrl+0` ile **SMD direnç** aracını açın. **Koddan değere** sekmesine direncin üzerinde yazan kodu girin. Örneğin `103` kodunda ilk iki rakam 10 sayısını, son rakam ise 10³ çarpanını verir. Sonuç **10 kΩ** olur. Aynı direncin farklı biçimlerde nasıl gösterildiğini görmek için eşdeğer kodlardan birine tıklayın.
 
@@ -84,6 +103,7 @@ Ondalık ayırıcı olarak virgül veya nokta kullanabilirsiniz. Sayıları binl
 | `Ctrl+8` | Not defteri | Otomatik kayıt, arama, birden çok not, metin içe ve dışa aktarma |
 | `Ctrl+9` | Direnç renkleri | Değerden renge ve renkten değere dönüşüm, etkileşimli çizim, tolerans aralığı ve sıcaklık katsayısı |
 | `Ctrl+0` | SMD direnç | Koddan direnç değerini ve değerden 3 haneli, 4 haneli ve EIA-96 biçimindeki eşdeğer kodları bulma |
+| `Ctrl+Shift+C` | SMD kapasitör | Kod ve kapasitans arasında çift yönlü dönüşüm, birim karşılaştırması ve tolerans aralığı |
 
 <p align="center">
   <img width="49%" src="assets/electronics.png" alt="Ohm yasası ve güç hesabı">
@@ -121,7 +141,7 @@ Derleme tamamlanınca `dist\Luna Calculator.exe` dosyasını çift tıklayın. B
 
 ## Yerel kayıtlar
 
-Windows'ta notlar `%LOCALAPPDATA%\Luna Calculator\notes.json` dosyasında tutulur. Dil tercihi, işlem geçmişi, bellek, direnç renkleri ve değerleri, SMD kodları, alarm ayarları ve şehirler aynı klasördeki `preferences.json` dosyasına kaydedilir. Dosyalar düz metindir. Luna Calculator bu verileri bir sunucuya göndermez.
+Windows'ta notlar `%LOCALAPPDATA%\Luna Calculator\notes.json` dosyasında tutulur. Dil tercihi, işlem geçmişi, bellek, direnç renkleri ve değerleri, SMD direnç ve kapasitör ayarları, alarm ayarları ve şehirler aynı klasördeki `preferences.json` dosyasına kaydedilir. Dosyalar düz metindir. Luna Calculator bu verileri bir sunucuya göndermez.
 
 Eski Luma sürümünü kullandıysanız, yeni uygulama ilk açılışta eski klasördeki notlarınızı ve ayarlarınızı kopyalar. Özgün dosyalar yerinde kalır.
 
@@ -132,4 +152,4 @@ Eski Luma sürümünü kullandıysanız, yeni uygulama ilk açılışta eski kla
 .\.venv\Scripts\python.exe main.py --self-test
 ```
 
-İlk komut matematik, birim dönüşümü, devre hesapları, zaman araçları ve arayüz testlerini çalıştırır. İkinci komut geçici bir veri klasörüyle on sayfayı on dilde açar. SMD kodları ve renk bantları için her iki yöndeki dönüşümleri ve örnek bir hesaplamayı doğrular.
+İlk komut matematik, birim dönüşümü, devre hesapları, zaman araçları ve arayüz testlerini çalıştırır. İkinci komut geçici bir veri klasörüyle on bir sayfayı on dilde açar. SMD kapasitör kodları, SMD direnç kodları ve renk bantları için her iki yöndeki dönüşümleri ve örnek bir hesaplamayı doğrular.

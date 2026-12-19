@@ -34,7 +34,8 @@ def catalog():
     from .i18n_tools import STRINGS as tools
     from .i18n_resistor import STRINGS as resistor
     from .i18n_smd import STRINGS as smd
-    return {**units, **tools, **time, **core, **resistor, **smd}
+    from .i18n_capacitor import STRINGS as capacitor
+    return {**units, **tools, **time, **core, **resistor, **smd, **capacitor}
 
 
 def tr(source, **values):

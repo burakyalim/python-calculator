@@ -41,7 +41,7 @@ def main():
         with TemporaryDirectory() as folder:
             window = Window(Path(folder))
             window.show()
-            passed = window.languages.currentData() == "en" and window.pages.count() == 10
+            passed = window.languages.currentData() == "en" and window.pages.count() == 11
             for code in LANGUAGES:
                 window.switch_language(code)
                 app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
@@ -49,6 +49,16 @@ def main():
                 for page in range(window.pages.count()):
                     window.select(page)
                     app.processEvents()
+                cap = window.capacitor
+                cap.direction.button(0).click()
+                cap.code.setText("104K")
+                passed &= cap.reading.limits == (90000, 110000)
+                cap.direction.button(1).click()
+                cap.tolerance.setCurrentIndex(0)
+                cap.amount.setText("0.1 µF")
+                cap.options["mlcc"].click()
+                passed &= cap.marking == "A5"
+                cap.direction.button(0).click()
                 smd = window.smd
                 smd.direction.button(0).click()
                 smd.code.setText("01C")

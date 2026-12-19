@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 
 from . import __version__
 from .calculator import CalculatorPage
+from .capacitor_page import CapacitorPage
 from .converter import ConverterPage
 from .electronics import ElectronicsPage
 from .notes import NotesPage
@@ -34,6 +35,7 @@ NAV = (
     ("file", "Not defteri", "Not defteri"),
     ("bands", "Direnç renkleri", "Direnç renk kodu"),
     ("smd", "SMD direnç", "SMD direnç kodu"),
+    ("capacitor", "SMD kapasitör", "SMD kapasitör kodu"),
 )
 
 
@@ -86,7 +88,7 @@ class Window(QMainWindow):
         sidebar.setObjectName("sidebar")
         sidebar.setFixedWidth(218)
         layout.addWidget(sidebar)
-        nav = column(sidebar, 3, 14)
+        nav = column(sidebar, 2, 14)
         brand = row(gap=10)
         brand.setContentsMargins(3, 6, 0, 12)
         mark = label("")
@@ -102,8 +104,8 @@ class Window(QMainWindow):
         self.group = QButtonGroup(self.center)
         self.links = [None] * len(NAV)
         self.shortcuts = []
-        # Group both resistor tools with electronics without changing existing shortcuts.
-        for i in (0, 1, 2, 8, 9, 3, 4, 5, 6, 7):
+        # Keep component tools together without changing existing keyboard shortcuts.
+        for i in (0, 1, 2, 8, 9, 10, 3, 4, 5, 6, 7):
             glyph, title, _ = NAV[i]
             if i in (0, 3, 7):
                 nav.addSpacing(6)
@@ -111,10 +113,11 @@ class Window(QMainWindow):
                 nav.addSpacing(2)
             title = tr(title)
             b = button("  " + title, None, "nav")
+            b.setMinimumHeight(33)
             b.setCheckable(True)
             b.setIcon(icon(glyph))
             b.setIconSize(QSize(19, 19))
-            sequence = f"Ctrl+{(i + 1) % 10}"
+            sequence = "Ctrl+Shift+C" if glyph == "capacitor" else f"Ctrl+{(i + 1) % 10}"
             b.setToolTip(f"{title}   {sequence}")
             b.setAccessibleName(title)
             nav.addWidget(b)
@@ -167,8 +170,10 @@ class Window(QMainWindow):
         self.notes = NotesPage(self.path.parent)
         self.resistor = ResistorPage(self.state, self.save)
         self.smd = SmdPage(self.state)
+        self.capacitor = CapacitorPage(self.state)
         for page in (self.calc, ConverterPage(), ElectronicsPage(), self.timer,
-                     self.stopwatch, self.alarm, self.world, self.notes, self.resistor, self.smd):
+                     self.stopwatch, self.alarm, self.world, self.notes, self.resistor, self.smd,
+                     self.capacitor):
             self.pages.addWidget(page)
         area.addWidget(self.pages, 1)
         self.group.idClicked.connect(self.select)
@@ -195,6 +200,7 @@ class Window(QMainWindow):
             return
         index = self.pages.currentIndex()
         smd_entry = self.smd.snapshot()
+        capacitor_entry = self.capacitor.snapshot()
         calc, conv, circuit = (self.pages.widget(i) for i in range(3))
         timer, stopwatch, alarm, notes = self.timer, self.stopwatch, self.alarm, self.notes
         unfinished = (self.resistor.reverse.snapshot()
@@ -203,6 +209,7 @@ class Window(QMainWindow):
         previous.hide()
         self._build()
         self.smd.restore(smd_entry)
+        self.capacitor.restore(capacitor_entry)
         if unfinished:
             self.resistor.set_reverse(unfinished)
 
@@ -262,6 +269,10 @@ class Window(QMainWindow):
             self.calc.edit.setFocus()
         if index == 6:
             self.world.tick()
+        if index == 10:
+            field = self.capacitor.code if self.capacitor.code.isVisible() else self.capacitor.amount
+            field.setFocus()
+            field.selectAll()
 
     def _fit_heading(self):
         reserved = self.title.sizeHint().width() + self.local.sizeHint().width() + 520

@@ -42,7 +42,7 @@ class DesktopTests(TestCase):
         self.directory.cleanup()
 
     def test_pages_and_cities(self):
-        self.assertEqual(self.win.pages.count(), 10)
+        self.assertEqual(self.win.pages.count(), 11)
         for i, b in enumerate(self.win.links):
             b.click()
             self.app.processEvents()

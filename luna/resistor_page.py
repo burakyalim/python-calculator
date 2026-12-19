@@ -6,7 +6,8 @@ from PySide6.QtWidgets import (
 )
 
 from .i18n import decimal_mark, language, tr
-from .resistance import number as _number, ohms_text as _ohms
+from .quantity import number as _number
+from .resistance import ohms_text as _ohms
 from .resistor import DIGITS, MULTIPLIERS, TEMPCO, TOLERANCES, choices, decode, roles
 from .resistor_diagram import COLORS, ResistorDiagram, swatch
 from .resistor_input import ReverseInput

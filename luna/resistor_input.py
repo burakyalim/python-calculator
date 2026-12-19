@@ -7,7 +7,8 @@ from PySide6.QtWidgets import (
 )
 
 from .i18n import decimal_mark, tr
-from .resistance import NUMBER, UNITS, WITH_UNIT, canonical, parse_ohms
+from .quantity import NUMBER, canonical
+from .resistance import UNITS, WITH_UNIT, parse_ohms
 from .resistor import TEMPCO, TOLERANCES, encode
 from .resistor_diagram import COLORS
 from .ui import button, column, label, row

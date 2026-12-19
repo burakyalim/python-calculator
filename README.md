@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Luna Calculator</h1>
-<p align="center">v1.4.0 · Scientific calculator and electronics tools · 10 languages · Offline</p>
+<p align="center">v1.5.0 · Scientific calculator and electronics tools · 10 languages · Offline</p>
 
 <p align="center">
   <a href="https://github.com/burakyalim/python-calculator/releases/latest/download/Luna.Calculator.exe"><img src="assets/download-windows.svg" width="300" height="52" alt="Download Luna Calculator for Windows x64 (.exe)"></a>
@@ -15,13 +15,32 @@
 
 ## About Luna Calculator
 
-Luna Calculator brings ten tools into one desktop window for students, engineers and anyone working with measurements. It runs offline, keeps your notes and calculations on your computer, and remembers your preferred language.
+Luna Calculator brings eleven tools into one desktop window for students, engineers and anyone working with measurements. It runs offline, keeps your notes and calculations on your computer, and remembers your preferred language.
 
 Use the scientific calculator to check a formula, convert a measurement or work through a circuit with a live diagram. Start the stopwatch and record a measurement in Notebook. When you return, the stopwatch is still running and your circuit values are still there.
 
 ![Scientific calculator with a live result and recent calculations](assets/calculator.png)
 
-## New in v1.4.0 · SMD resistor codes
+## New in v1.5.0 · SMD capacitor codes
+
+Open **SMD capacitor** with `Ctrl+Shift+C`. In **Code to value**, enter `104K`. The code gives **100 nF** and the letter K specifies **±10%**, so the capacitance range is **90–110 nF**. Luna shows the same value in pF, nF and µF. **Copy result** copies the value and any stated tolerance and limits.
+
+![SMD capacitor marked 104K with a 100 nF nominal value and a 90–110 nF range](assets/capacitor.png)
+
+In [**Value to code**](assets/capacitor-reverse.png), paste `4.7 nF` or enter the number and select a unit. Luna shows `472` and the compact MLCC code `S3`. Select either marking to preview it, then choose **Copy code**. You can paste pF, nF, µF, uF, mF or F. Only exact matches are offered.
+
+| Capacitance | Numeric or R code | KEMET MLCC |
+| --- | --- | --- |
+| 4.7 pF | `4R7` | `S0` |
+| 4.7 nF | `472` | `S3` |
+| 100 nF | `104` | `A5` |
+| 2.2 µF | `225` | `J6` |
+
+- **Numeric codes** use [the three-digit pF convention](https://product.tdk.com/system/files/dam/doc/product/capacitor/ceramic/mlcc/catalog/mlcc_automotive_serial_en.pdf#page=4). R marks a decimal point. Luna treats [final digits 8 and 9](https://www.jameco.com/Jameco/conversion-calculators/capacitance-conversion-calculator.html) as ×0.01 and ×0.1. Optional suffixes F, G, J, K and M specify ±1%, ±2%, ±5%, ±10% and ±20%.
+- **Compact MLCC codes** follow [KEMET’s marking table](https://content.kemet.com/datasheets/KEM_C1095_MIL-PRF-32535.pdf#page=11). Case matters. `A5` and `KA5` give 100 nF, while `a5` gives 250 nF. Leave tolerance at **—** for this format. Luna never infers a missing tolerance or drops a selected one.
+- Check the part’s datasheet for other marking systems. For an unmarked chip, use the board’s parts list or measure its capacitance. The illustration is a preview of the code.
+
+## SMD resistor codes
 
 Press `Ctrl+0` to open **SMD resistor**. In **Code to value**, enter the marking printed on the component. Try `103`. The first two digits give 10 and the last digit means multiply by 10³. The result is **10 kΩ**. Select an equivalent code to see how the same resistance is marked in another format.
 
@@ -86,6 +105,7 @@ Mandarin Chinese uses simplified characters. Portuguese uses Brazilian conventio
 | `Ctrl+8` | Notebook | Multiple notes, autosave, search and plain text import and export |
 | `Ctrl+9` | Resistor bands | Convert values to colors and colors to values, with a live diagram, tolerance limits and temperature coefficient |
 | `Ctrl+0` | SMD resistor | Read a marking or find exact 3-digit, 4-digit and EIA-96 codes for a resistance |
+| `Ctrl+Shift+C` | SMD capacitor | Convert capacitor codes and values in both directions, compare units and calculate tolerance limits |
 
 <p align="center">
   <img width="49%" src="assets/electronics.png" alt="Ohm’s law and power calculations">
@@ -123,7 +143,7 @@ Open `dist\Luna Calculator.exe` to run the packaged app. It includes the Python 
 
 ## Local data
 
-On Windows, the app stores notes in `%LOCALAPPDATA%\Luna Calculator\notes.json`. Language, history, memory, resistor colors and values, SMD codes, alarms and cities are stored in `preferences.json` in the same folder. Both files are plain text and stay on your computer.
+On Windows, the app stores notes in `%LOCALAPPDATA%\Luna Calculator\notes.json`. Language, history, memory, resistor colors and values, SMD resistor and capacitor settings, alarms and cities are stored in `preferences.json` in the same folder. Both files are plain text and stay on your computer.
 
 Upgrading from Luma? Luna Calculator copies the previous app’s notes and preferences on first launch and leaves the originals in place.
 
@@ -134,4 +154,4 @@ Upgrading from Luma? Luna Calculator copies the previous app’s notes and prefe
 .\.venv\Scripts\python.exe main.py --self-test
 ```
 
-The test suite covers calculations, conversions, electronics, clocks, language changes and data migration. The self-test opens all ten pages in each language and checks both directions for SMD codes and color bands, plus a sample calculation in a temporary data folder. The executable accepts the same `--self-test` flag.
+The test suite covers calculations, conversions, electronics, clocks, language changes and data migration. The self-test opens all eleven pages in each language and checks both directions for SMD capacitor codes, SMD resistor codes and color bands, plus a sample calculation in a temporary data folder. The executable accepts the same `--self-test` flag.
